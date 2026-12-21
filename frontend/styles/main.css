@@ -107,6 +107,15 @@
         text-align: center;
     }
 }
+[data-module="hero_front"] {
+    background-color: var(--color-accent);
+    .title {
+        color: var(--color-white);
+    }
+    .subline {
+        color: var(--color-white);
+    }
+}
 
 /* Styling of all available teaser components. */
 

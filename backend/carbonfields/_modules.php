@@ -12,6 +12,13 @@ Container::make('post_meta', 'Module')
                 Field::make('text', 'title', 'Titel')->set_required(),
                 Field::make('image', 'image', 'Bild')->set_required(),
             ])
+            
+            // -> hero_front
+            ->add_fields('hero_front', 'Hero Startseite', [
+                Field::make('text', 'title', 'Titel')->set_required(),
+                Field::make('textarea', 'subline', 'Subline'),
+                Field::make('image', 'image', 'Bild')->set_required(),
+            ])
             // todo: add new modules here
             // -> SETTINGS
             ->set_layout('tabbed-vertical')
@@ -25,11 +32,14 @@ function render_modules (): void {
     }
     foreach ($modules as $module) {
         // -> Modifiziere die Daten des Moduls, falls nötig, basierend auf dem Modultyp
-        switch ($module['_type']) {
+        switch ($module['_type']) { 
             case 'example':
                 $module['image'] = get_media_by_id($module['image'], 'full');
                 break;
-                // todo: add data modifications for modules here as a new case
+            case 'hero_front':
+                $module['image'] = get_media_by_id($module['image']);
+                break;
+        // todo: add data modifications for modules here as a new case
         }
         // -> Laden des Templates basierend auf dem Modultyp und weitergeben der Daten
         get_template_part(
