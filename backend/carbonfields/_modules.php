@@ -61,7 +61,21 @@ Container::make('post_meta', 'Module')
                 Field::make('text', 'title', 'Titel')->set_required(),
                 Field::make('text', 'title_accent', 'Titel in Schreibschrift')
                     ->set_help_text('Wird direkt nach dem Titel in Schreibschrift angezeigt.'),
-                Field::make('textarea', 'text', 'Text'),
+                Field::make('select', 'columns', 'Textspalten')
+                    ->set_options([
+                        'one' => '1 Spalte',
+                        'two' => '2 Spalten',
+                    ])
+                    ->set_default_value('one'),
+                Field::make('textarea', 'text', 'Text')
+                    ->set_help_text('Bei zwei Spalten ist das der Text links.'),
+                Field::make('textarea', 'text_right', 'Text rechte Spalte')
+                    ->set_conditional_logic([
+                        [
+                            'field' => 'columns',
+                            'value' => 'two',
+                        ],
+                    ]),
                 Field::make('image', 'image', 'Bild')->set_required(),
                 Field::make('text', 'button_label', 'Button: Text')
                     ->set_help_text('Der Button erscheint nur, wenn Text und Link ausgefüllt sind.'),
@@ -70,6 +84,40 @@ Container::make('post_meta', 'Module')
                 Field::make('checkbox', 'has_stamp', 'Briefmarken-Rahmen um das Bild'),
                 Field::make('checkbox', 'has_scallop', 'Wellenrand unten'),
                 Field::make('checkbox', 'has_flower', 'Blume unten links'),
+            ])
+            // -> text
+            ->add_fields('text', 'Text', [
+                Field::make('text', 'label', 'Kleiner Titel'),
+                Field::make('text', 'title', 'Titel')->set_required(),
+                Field::make('text', 'title_accent', 'Titel in Schreibschrift')
+                    ->set_help_text('Wird direkt nach dem Titel in Schreibschrift angezeigt.'),
+                Field::make('select', 'columns', 'Textspalten')
+                    ->set_options([
+                        'one' => '1 Spalte',
+                        'two' => '2 Spalten',
+                    ])
+                    ->set_default_value('one'),
+                Field::make('textarea', 'text', 'Text')
+                    ->set_help_text('Bei zwei Spalten ist das der Text links.'),
+                Field::make('textarea', 'text_right', 'Text rechte Spalte')
+                    ->set_conditional_logic([
+                        [
+                            'field' => 'columns',
+                            'value' => 'two',
+                        ],
+                    ]),
+                Field::make('select', 'background', 'Hintergrundfarbe')
+                    ->set_options([
+                        'cream' => 'Creme',
+                        'blue' => 'Hellblau',
+                        'rose' => 'Rosa',
+                        'green' => 'Grün',
+                    ])
+                    ->set_default_value('cream'),
+                Field::make('text', 'button_label', 'Button: Text')
+                    ->set_help_text('Der Button erscheint nur, wenn Text und Link ausgefüllt sind.'),
+                Field::make('text', 'button_link', 'Button: Link')
+                    ->set_help_text('z.B. https://... oder mailto:name@adresse.ch'),
             ])
             // -> skills
             ->add_fields('skills', 'Skills', [
