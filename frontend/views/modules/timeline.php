@@ -60,12 +60,16 @@ $brush = wp_unique_id('brush-');
                         <feColorMatrix in="noise" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 9 0 0 -3" result="grain"/>
                         <feComposite in="rough" in2="grain" operator="in"/>
                     </filter>
-                    <g class="strokes" filter="url(#<?= esc_attr($brush) ?>)">
+                    <?php // -> Die Maske deckt die Linie beim Scrollen nach und nach auf ?>
+                    <mask id="<?= esc_attr($brush) ?>-mask" maskUnits="userSpaceOnUse" x="-20" y="0" width="710" height="<?= esc_attr($height) ?>">
+                        <path class="reveal-path" pathLength="100" d="<?= esc_attr($path) ?>"/>
+                    </mask>
+                    <g mask="url(#<?= esc_attr($brush) ?>-mask)"><g class="strokes" filter="url(#<?= esc_attr($brush) ?>)">
                         <path class="stroke-main" pathLength="100" d="<?= esc_attr($path) ?>"/>
                         <path class="stroke-start" pathLength="100" d="<?= esc_attr($path) ?>"/>
                         <path class="stroke-outer" pathLength="100" d="<?= esc_attr($path) ?>"/>
                         <path class="stroke-inner" pathLength="100" d="<?= esc_attr($path) ?>"/>
-                    </g>
+                    </g></g>
                 </svg>
                 <svg class="line-mobile" viewBox="0 0 36 <?= count($items) * 100 ?>" preserveAspectRatio="none" aria-hidden="true">
                     <filter id="<?= esc_attr($brush) ?>-mobile" filterUnits="userSpaceOnUse" x="-10" y="-10" width="56" height="<?= count($items) * 100 + 20 ?>">
@@ -74,12 +78,15 @@ $brush = wp_unique_id('brush-');
                         <feColorMatrix in="noise" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 9 0 0 -3" result="grain"/>
                         <feComposite in="rough" in2="grain" operator="in"/>
                     </filter>
-                    <g class="strokes" filter="url(#<?= esc_attr($brush) ?>-mobile)">
+                    <mask id="<?= esc_attr($brush) ?>-mobile-mask" maskUnits="userSpaceOnUse" x="-10" y="-10" width="56" height="<?= count($items) * 100 + 20 ?>">
+                        <path class="reveal-path" pathLength="100" d="<?= esc_attr($wave) ?>"/>
+                    </mask>
+                    <g mask="url(#<?= esc_attr($brush) ?>-mobile-mask)"><g class="strokes" filter="url(#<?= esc_attr($brush) ?>-mobile)">
                         <path class="stroke-main" pathLength="100" d="<?= esc_attr($wave) ?>"/>
                         <path class="stroke-start" pathLength="100" d="<?= esc_attr($wave) ?>"/>
                         <path class="stroke-outer" pathLength="100" d="<?= esc_attr($wave) ?>"/>
                         <path class="stroke-inner" pathLength="100" d="<?= esc_attr($wave) ?>"/>
-                    </g>
+                    </g></g>
                 </svg>
                 <ol class="stations">
                     <?php foreach ($items as $index => $item) : ?>

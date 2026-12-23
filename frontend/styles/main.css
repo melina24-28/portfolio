@@ -197,7 +197,7 @@ body {
         width: clamp(72px, 9vw, 150px);
         height: auto;
         /* Ragt nur in den Rand neben dem Text, damit sie nichts verdeckt */
-        transform: translateX(-22%);
+        transform: translateX(-22%) rotate(calc(var(--spin, 0deg) + var(--spin-in)));
         pointer-events: none;
     }
     .body {
@@ -374,7 +374,9 @@ body {
     }
 }
 [data-module="hero_sub"] {
-    overflow: visible;
+    /* Die Wellen dürfen unten herausragen, aber seitlich nicht scrollen. */
+    overflow-x: clip;
+    overflow-y: visible;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -429,6 +431,7 @@ body {
     .flower-right {
         position: absolute;
         height: auto;
+        transform: rotate(calc(var(--spin, 0deg) + var(--spin-in)));
         pointer-events: none;
     }
     .flower-left {
@@ -506,7 +509,7 @@ body {
         width: clamp(120px, 19.2vw, 300px);
         height: auto;
         /* Die Blume sitzt auf der Kante und ragt ins nächste Modul. */
-        transform: translateY(39%);
+        transform: translateY(39%) rotate(calc(var(--spin, 0deg) + var(--spin-in)));
         pointer-events: none;
     }
     .flower--left {
@@ -514,7 +517,7 @@ body {
     }
     .flower--right {
         right: -4.2vw;
-        transform: translateY(39%) scaleX(-1);
+        transform: translateY(39%) scaleX(-1) rotate(calc(var(--spin, 0deg) + var(--spin-in)));
     }
 }
 
@@ -632,7 +635,7 @@ body {
         width: clamp(96px, 15.2vw, 240px);
         height: auto;
         /* Sitzt auf der oberen Kante und ragt ins vorherige Modul. */
-        transform: translateY(-27%);
+        transform: translateY(-27%) rotate(calc(var(--spin, 0deg) + var(--spin-in)));
         pointer-events: none;
     }
     .flower--left {
@@ -640,7 +643,7 @@ body {
     }
     .flower--right {
         right: -3.4vw;
-        transform: translateY(-27%) scaleX(-1);
+        transform: translateY(-27%) scaleX(-1) rotate(calc(var(--spin, 0deg) + var(--spin-in)));
     }
 }
 
@@ -671,11 +674,11 @@ body {
     /* So liegt die Kante hinter den Blütenblättern, und dazwischen ist keine Farbe sichtbar. */
     .flower--left {
         left: 0;
-        transform: translate(-23%, -25%) scaleX(-1);
+        transform: translate(-23%, -25%) scaleX(-1) rotate(calc(var(--spin, 0deg) + var(--spin-in)));
     }
     .flower--right {
         right: 0;
-        transform: translate(23%, -25%);
+        transform: translate(23%, -25%) rotate(calc(var(--spin, 0deg) + var(--spin-in)));
     }
 }
 
@@ -752,6 +755,24 @@ body {
     }
     .stroke-start {
         stroke-width: 4;
+    }
+    /* Breite Linie der Maske, das Skript verschiebt sie beim Scrollen */
+    .reveal-path {
+        fill: none;
+        stroke: white;
+        stroke-width: 34;
+        stroke-dasharray: 101;
+    }
+    /* Stationen erscheinen, sobald die Linie sie erreicht */
+    .is-drawing {
+        .station,
+        .end {
+            transition: opacity 0.6s, translate 0.6s ease-out;
+            &:not(.is-reached) {
+                opacity: 0;
+                translate: 0 24px;
+            }
+        }
     }
     .stroke-outer {
         stroke-width: 1.5;
@@ -1251,7 +1272,7 @@ body:has(.lightbox[open]) {
         }
         .flower-top {
             bottom: -20px;
-            transform: translateX(-30%);
+            transform: translateX(-30%) rotate(calc(var(--spin, 0deg) + var(--spin-in)));
         }
         .body {
             grid-template-columns: 1fr;
@@ -1370,11 +1391,106 @@ body:has(.lightbox[open]) {
 /* BREAKPOINT: xxs */
 @media (max-width: 400px) {}
 
+/* Animationen beim Laden und Scrollen */
+@property --spin-in {
+    syntax: '<angle>';
+    inherits: false;
+    initial-value: 0deg;
+}
+/* Ohne "to" endet die Bewegung immer an der normalen Position des Elements */
+@keyframes fly-in {
+    from {
+        opacity: 0;
+        translate: var(--from-x, 0px) var(--from-y, 48px);
+        --spin-in: var(--from-spin, 0deg);
+    }
+}
+/* Das Skript setzt "reveal" auf Elemente ausserhalb des Bildschirms und "is-visible", sobald man sie erreicht */
+.reveal {
+    opacity: 0;
+    /* Damit die Animation jedes Mal neu beginnt */
+    &:not(.is-visible) {
+        animation: none !important;
+    }
+    &.is-visible {
+        opacity: 1;
+        animation: fly-in 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) var(--delay, 0s) backwards;
+    }
+}
+/* Beim Hochscrollen kommen die Elemente von oben */
+.from-above {
+    --from-y: -48px;
+}
+/* Bild von links, Blumen von ihrer Seite */
+[data-module="text_image"] > .media {
+    --from-x: -80px;
+    --from-y: 0px;
+}
+.flower--left,
+.flower-left,
+.flower--right,
+.flower-right {
+    --from-x: -160px;
+    --from-spin: -220deg;
+    &.is-visible {
+        animation-duration: 1.4s;
+    }
+}
+.flower--right,
+.flower-right {
+    --from-x: 160px;
+    --from-spin: 220deg;
+}
+/* Einstieg: Diese Elemente sind sofort sichtbar und fliegen beim Laden hinein */
+[data-module^="hero"] {
+    .subline, .title, .bottom {
+        animation: fly-in 1s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+    }
+    .bottom {
+        animation-delay: 0.35s;
+    }
+}
+[data-module="hero_sub"] {
+    .title {
+        animation: none;
+    }
+    /* Die Zeilen kommen von beiden Seiten */
+    .line {
+        --from-x: -16vw;
+        --from-y: 0px;
+        animation: fly-in 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+        &:nth-child(even) {
+            --from-x: 13vw;
+        }
+    }
+    .flower-left,
+    .flower-right {
+        animation: fly-in 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) 0.2s backwards;
+    }
+}
+[data-page="project"] > .detail > .intro {
+    .heading, .lead, .image, .flower-top {
+        animation: fly-in 1s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+    }
+    .image {
+        --from-y: 0px;
+    }
+    .lead {
+        animation-delay: 0.15s;
+    }
+    .flower-top {
+        --from-spin: -220deg;
+        animation-duration: 1.6s;
+        animation-delay: 0.3s;
+    }
+}
+
 /* Weniger Bewegung für Personen, die das im System eingestellt haben */
 @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
     *::after {
+        animation: none !important;
         transition: none !important;
     }
 }

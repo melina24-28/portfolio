@@ -67,3 +67,135 @@ document.querySelectorAll('[data-module="gallery"]').forEach((module) => {
     // -> Beim Schliessen leeren, damit nicht kurz das alte Bild erscheint
     lightbox.addEventListener('close', () => large.removeAttribute('src'));
 });
+
+// -> Animationen beim Scrollen, nicht für Personen mit der Einstellung "Bewegung reduzieren"
+if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    // -> Texte, Bilder und Blumen fliegen hinein, sobald man sie erreicht, in beide Scrollrichtungen
+    const targets = document.querySelectorAll(`
+        [data-module]:not([data-module^="hero"]) :is(
+            .section-label, .section-title, .text-columns, .head > .text, .filters,
+            .content > .button, .arrow-link, [data-teaser], .flower, .flower-top
+        ),
+        [data-module="text_image"] > .media,
+        [data-module="skills"] .item,
+        [data-module="gallery"] .item,
+        [data-module="cta"] > .button,
+        [data-module="hero_front"] :is(.subline, .title, .bottom),
+        [data-module="hero_sub"] :is(.subline, .line, .bottom, .flower-left, .flower-right),
+        [data-page="project"] > .detail > .intro :is(.heading, .lead, .image, .flower-top),
+        [data-page="project"] > .detail > .body > *
+    `);
+    // -> Verstecken, sobald ein Element ganz ausserhalb des Bildschirms ist, damit es beim nächsten Mal wieder hineinfliegt
+    const resetIfOutside = (target) => {
+        const box = target.getBoundingClientRect();
+        if (box.bottom <= 0 || box.top >= window.innerHeight) {
+            target.classList.add('reveal');
+        }
+    };
+    const leaveObserver = new IntersectionObserver((entries) => {
+        entries.forEach(({ target, isIntersecting }) => {
+            // -> Eine laufende Animation nicht unterbrechen
+            if (!isIntersecting && !target.classList.contains('is-visible')) {
+                resetIfOutside(target);
+            }
+        });
+    });
+    const enterObserver = new IntersectionObserver((entries) => {
+        const entering = entries.filter(({ target, isIntersecting }) => (
+            isIntersecting && target.classList.contains('reveal') && !target.classList.contains('is-visible')
+        ));
+        entering.forEach(({ target, boundingClientRect }, index) => {
+            // -> Beim Hochscrollen kommen die Elemente von oben, das unterste zuerst
+            const isFromAbove = boundingClientRect.top < 40;
+            const position = isFromAbove ? entering.length - 1 - index : index;
+            // -> Was gleichzeitig erscheint, kommt leicht versetzt nacheinander
+            target.style.setProperty('--delay', `${Math.min(position, 6) * 0.09}s`);
+            target.classList.toggle('from-above', isFromAbove);
+            target.classList.add('is-visible');
+        });
+    }, { rootMargin: '-40px 0px -10% 0px' });
+    targets.forEach((target) => {
+        // -> Was beim Laden schon sichtbar ist, bleibt sichtbar
+        resetIfOutside(target);
+        leaveObserver.observe(target);
+        enterObserver.observe(target);
+        target.addEventListener('animationend', (event) => {
+            if (event.target === target) {
+                target.classList.remove('reveal', 'is-visible', 'from-above');
+                resetIfOutside(target);
+            }
+        });
+    });
+
+    // -> Zeitstrahl vorbereiten: Bei welchem Anteil der Linie wird welche Station erreicht?
+    const isMobile = window.matchMedia('(max-width: 1024px)');
+    const timelines = [...document.querySelectorAll('[data-module="timeline"] .canvas')].map((canvas) => {
+        const path = canvas.querySelector('.line .reveal-path');
+        const length = path.getTotalLength();
+        const stations = [...canvas.querySelectorAll('.station')].map((element, index) => {
+            const y = Number(element.style.getPropertyValue('--y'));
+            let share = 0;
+            while (index > 0 && share < 1 && path.getPointAtLength(share * length).y < y - 2) {
+                share += 0.005;
+            }
+            return { element, share };
+        });
+        canvas.classList.add('is-drawing');
+        return { canvas, stations, paths: canvas.querySelectorAll('.reveal-path'), end: canvas.querySelector('.end'), progress: 0 };
+    });
+    const flowers = document.querySelectorAll('.flower, .flower-top, .flower-left, .flower-right');
+    let isRunning = false;
+    let lastTime = 0;
+    const update = (time) => {
+        // -> Gleiches Tempo auf schnellen und langsamen Bildschirmen
+        const step = 1 - Math.exp(-Math.max(16, time - lastTime) / 130);
+        lastTime = time;
+        const height = window.innerHeight;
+        let isMoving = false;
+        // -> Zuerst alles messen, dann alles ändern, damit das Scrollen flüssig bleibt
+        const spins = [...flowers].map((flower) => {
+            const box = flower.getBoundingClientRect();
+            return (height / 2 - box.top - box.height / 2) / height * 110;
+        });
+        const isAtEnd = window.scrollY + height >= document.documentElement.scrollHeight - 2;
+        const goals = timelines.map(({ canvas }) => {
+            const box = canvas.getBoundingClientRect();
+            // -> Die Spitze der Linie bleibt etwa auf drei Vierteln der Bildschirmhöhe
+            return isAtEnd ? 1 : Math.min(1, Math.max(0, (height * 0.75 - box.top) / box.height));
+        });
+        const limits = timelines.map(({ canvas, stations }) => stations.map(({ element, share }) => (
+            isMobile.matches ? element.offsetTop / canvas.offsetHeight : share
+        )));
+        flowers.forEach((flower, index) => {
+            flower.style.setProperty('--spin', `${spins[index].toFixed(1)}deg`);
+        });
+        timelines.forEach((timeline, index) => {
+            // -> Die Linie holt den Scrollstand weich ein, beim Hochscrollen läuft sie zurück
+            const rest = goals[index] - timeline.progress;
+            timeline.progress = Math.abs(rest) < 0.002 ? goals[index] : timeline.progress + rest * step;
+            isMoving = isMoving || timeline.progress !== goals[index];
+            timeline.paths.forEach((path) => {
+                path.style.strokeDashoffset = 101 - timeline.progress * 101;
+            });
+            timeline.stations.forEach(({ element }, station) => {
+                element.classList.toggle('is-reached', timeline.progress > 0 && timeline.progress >= limits[index][station]);
+            });
+            timeline.end?.classList.toggle('is-reached', timeline.progress > 0.97);
+        });
+        isRunning = isMoving;
+        if (isMoving) {
+            requestAnimationFrame(update);
+        }
+    };
+    const requestUpdate = () => {
+        if (!isRunning) {
+            isRunning = true;
+            // -> Nach einer Pause nicht springen, sondern weich beginnen
+            lastTime = performance.now();
+            requestAnimationFrame(update);
+        }
+    };
+    window.addEventListener('scroll', requestUpdate, { passive: true });
+    window.addEventListener('resize', requestUpdate);
+    requestUpdate();
+}
