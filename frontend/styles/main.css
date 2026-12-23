@@ -229,6 +229,78 @@ body {
         margin-left: auto;
     }
 }
+[data-module="hero_sub"] {
+    z-index: 1;
+    overflow: visible;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: clamp(28px, min(4vw, 5svh), 64px);
+    /* Etwas weniger hoch als der Bildschirm, damit der Wellenrand sichtbar bleibt. */
+    min-height: max(460px, min(59.4vw, 100svh - 90px));
+    padding: calc(var(--header-height) + 40px) var(--gap-around) 48px;
+    background-color: var(--color-green);
+    color: var(--color-white);
+    text-align: center;
+    /* Als erstes Modul liegt der Hero hinter dem transparenten Header. */
+    &:first-child {
+        margin-top: calc(-1 * var(--header-height));
+    }
+    /* Mit Bild gibt es keinen Wellenrand, darum füllt der Hero den ganzen Bildschirm. */
+    &:has(> .image) {
+        min-height: max(460px, 100svh - var(--wp-admin--admin-bar--height, 0px));
+    }
+    .image {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        /* Leicht abgedunkelt, damit der Text lesbar bleibt */
+        filter: brightness(0.8);
+    }
+    .subline,
+    .bottom {
+        position: relative;
+        color: inherit;
+        font: var(--font-subline);
+        text-transform: uppercase;
+    }
+    .title {
+        position: relative;
+        color: var(--color-blue);
+        font: normal clamp(36px, min(8vw, 14.5svh), 138px)/1.1 var(--font-display);
+        /* Macht die feine Schrift etwas kräftiger */
+        -webkit-text-stroke: 0.025em currentColor;
+    }
+    /* Mehrere Zeilen sind leicht gegeneinander versetzt */
+    .line {
+        display: block;
+        &:nth-child(odd):not(:only-child) {
+            translate: -6vw 0;
+        }
+        &:nth-child(even) {
+            translate: 3vw 0;
+        }
+    }
+    .flower-left,
+    .flower-right {
+        position: absolute;
+        height: auto;
+        pointer-events: none;
+    }
+    .flower-left {
+        top: calc(var(--header-height) + 5.7vw);
+        left: 11.9vw;
+        width: clamp(48px, 6.6vw, 112px);
+    }
+    .flower-right {
+        right: 1vw;
+        bottom: 4vw;
+        width: clamp(64px, 9.2vw, 156px);
+    }
+}
 [data-module="overview_projects"] {
     padding: clamp(60px, 8.5vw, 140px) var(--gap-content);
     background-color: var(--color-blue);
@@ -431,11 +503,159 @@ body {
     .flower-top {
         position: absolute;
         top: 0;
-        right: -1.5vw;
+        right: 0;
         width: clamp(72px, 9vw, 150px);
         height: auto;
-        transform: translateY(-15%);
+        /* So liegt die Kante hinter den Blütenblättern, und dazwischen ist kein Rot sichtbar. */
+        transform: translate(23%, -25%);
         pointer-events: none;
+    }
+}
+
+[data-module="projects_filter"] {
+    padding: clamp(60px, 8.5vw, 140px) var(--gap-content);
+    .section-label {
+        margin-bottom: 12px;
+    }
+    .section-title {
+        max-width: 12.2em;
+    }
+    .filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px 20px;
+        margin-top: clamp(32px, 4.2vw, 56px);
+    }
+    .projects {
+        --teaser-ratio: 440 / 353;
+        --offset: 13.6vw;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: clamp(48px, 6vw, 96px) clamp(30px, 3.9vw, 60px);
+        margin-top: clamp(48px, 9vw, 130px);
+        /* Platz für die versetzte rechte Spalte, sobald zwei Projekte sichtbar sind */
+        &:has(> :not([hidden]) ~ :not([hidden])) {
+            padding-bottom: var(--offset);
+        }
+    }
+    /* Jedes zweite sichtbare Projekt ist nach unten versetzt */
+    .project:nth-child(even of :not([hidden])) {
+        translate: 0 var(--offset);
+    }
+}
+
+[data-module="timeline"] {
+    display: grid;
+    grid-template-columns: 290fr 610fr;
+    align-items: start;
+    gap: 30px;
+    padding: clamp(72px, 8vw, 130px) var(--gap-content);
+    background-color: var(--color-blue);
+    .timeline {
+        container-type: inline-size;
+        margin: 0 -18.8% 0 9%;
+    }
+    .canvas {
+        /* Eine Einheit der Zeichenfläche, damit Text und Linie zusammen wachsen */
+        --u: calc(100cqw / 670);
+        position: relative;
+        height: calc(var(--height) * var(--u));
+    }
+    .line {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+    }
+    .strokes {
+        fill: none;
+        stroke: var(--color-green);
+        stroke-linecap: round;
+    }
+    /* Vier Striche übereinander ergeben den Pinselstrich, er beginnt fein und wird breiter */
+    .stroke-main {
+        stroke-width: 7;
+        stroke-dasharray: 0 9 91;
+        stroke-linecap: butt;
+    }
+    .stroke-start {
+        stroke-width: 4;
+    }
+    .stroke-outer {
+        stroke-width: 1.5;
+        stroke-dasharray: 0 16 84;
+        stroke-linecap: butt;
+        transform: translate(5px, -4px);
+    }
+    .stroke-inner {
+        stroke-width: 3.5;
+        stroke-dasharray: 0 30 70;
+        stroke-linecap: butt;
+        transform: translate(-4px, 5px);
+    }
+    .line-mobile {
+        display: none;
+    }
+    .stations {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+    .station {
+        position: absolute;
+        top: calc(var(--y) * var(--u));
+        left: calc(var(--x) * var(--u));
+    }
+    .number {
+        position: absolute;
+        display: grid;
+        place-items: center;
+        width: max(28px, 30 * var(--u));
+        height: max(28px, 30 * var(--u));
+        border: 1px solid rgb(80 80 80 / 45%);
+        border-radius: 50%;
+        font: normal max(11px, 10 * var(--u))/1 'Instrument Sans', sans-serif;
+        transform: translate(-50%, -50%);
+    }
+    .info {
+        position: absolute;
+        width: calc(280 * var(--u));
+        transform: translateY(-50%);
+    }
+    .station--start .info {
+        bottom: calc(20 * var(--u));
+        left: calc(-64 * var(--u));
+        transform: none;
+    }
+    .station--right .info {
+        right: calc(28 * var(--u));
+        text-align: right;
+    }
+    .station--left .info {
+        left: calc(26 * var(--u));
+    }
+    .station--outside .info {
+        left: calc(28 * var(--u));
+        width: calc(176 * var(--u));
+    }
+    .meta {
+        margin: 0;
+        font: normal max(11px, 10.5 * var(--u))/1.4 'Instrument Sans', sans-serif;
+        text-transform: uppercase;
+    }
+    .title {
+        margin: 0;
+        color: var(--color-accent);
+        font: normal max(19px, 21 * var(--u))/1.25 'Italiana', serif;
+    }
+    .end {
+        position: absolute;
+        bottom: 0;
+        left: calc(234 * var(--u));
+        margin: 0;
+        font: normal max(19px, 21 * var(--u))/1.25 'Italiana', serif;
+        transform: translateX(-50%);
     }
 }
 
@@ -519,6 +739,18 @@ body {
         color: var(--color-text);
     }
 }
+.button--filter {
+    width: 170px;
+    background-color: transparent;
+    color: var(--color-accent);
+    font-size: 17px;
+    text-transform: lowercase;
+    cursor: pointer;
+    &:hover, &:focus-visible, &[aria-pressed="true"] {
+        background-color: var(--color-accent);
+        color: var(--color-white);
+    }
+}
 .section-label {
     margin-bottom: 30px;
     font: normal clamp(13px, 1.2vw, 15px)/1.4 'Instrument Sans', sans-serif;
@@ -591,7 +823,76 @@ body {
 @media (max-width: 1280px) {}
 
 /* BREAKPOINT: lg */
-@media (max-width: 1024px) {}
+@media (max-width: 1024px) {
+    /* Zu schmal für die grosse Kurve: Die Linie läuft links nach unten */
+    [data-module="timeline"] {
+        grid-template-columns: 1fr;
+        gap: 48px;
+        .timeline {
+            margin: 0;
+        }
+        .canvas {
+            height: auto;
+        }
+        .line {
+            display: none;
+        }
+        .line-mobile {
+            position: absolute;
+            top: 0;
+            left: 0;
+            display: block;
+            width: 36px;
+            height: calc(100% - 40px);
+            overflow: visible;
+            /* Etwas feiner als auf dem Desktop */
+            .stroke-main {
+                stroke-width: 6;
+            }
+            .stroke-start {
+                stroke-width: 3.5;
+            }
+            .stroke-outer {
+                transform: translate(4.5px, -2px);
+            }
+            .stroke-inner {
+                stroke-width: 2.5;
+                transform: translate(-4px, 2px);
+            }
+        }
+        .station,
+        .station .info {
+            position: static;
+            width: auto;
+            text-align: left;
+            transform: none;
+        }
+        .station {
+            display: grid;
+            grid-template-columns: 32px 1fr;
+            align-items: center;
+            gap: 14px;
+            padding: 0 0 44px 54px;
+        }
+        .number {
+            position: static;
+            width: 32px;
+            height: 32px;
+            transform: none;
+        }
+        .meta {
+            font-size: 12px;
+        }
+        .title {
+            font-size: 24px;
+        }
+        .end {
+            position: static;
+            font-size: 24px;
+            transform: none;
+        }
+    }
+}
 
 /* BREAKPOINT: md */
 @media (max-width: 768px) {
@@ -602,6 +903,30 @@ body {
         }
         .arrow-link {
             margin-right: 20px;
+        }
+    }
+    [data-module="hero_sub"] {
+        .flower-left {
+            top: calc(var(--header-height) + 20px);
+            left: 20px;
+        }
+        .flower-right {
+            bottom: 24px;
+        }
+    }
+    [data-module="projects_filter"] {
+        .filters {
+            gap: 10px;
+        }
+        .button--filter {
+            width: auto;
+            min-height: 44px;
+            padding: 10px 20px;
+            font-size: 16px;
+        }
+        .projects {
+            --offset: 0px;
+            grid-template-columns: 1fr;
         }
     }
     [data-module="skills"] {

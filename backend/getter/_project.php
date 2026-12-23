@@ -27,3 +27,23 @@ function get_project_by_id(int $id): array {
         'link' => $link,
     ];
 }
+
+// -> Alle veröffentlichten Projekte mit ihren Kategorien laden, die neusten zuerst
+function get_all_projects(): array {
+    $ids = get_posts([
+        'post_type' => 'project',
+        'post_status' => 'publish',
+        'numberposts' => -1,
+        'orderby' => 'date',
+        'order' => 'DESC',
+        'fields' => 'ids',
+    ]);
+    return array_map(function($id) {
+        $terms = get_the_terms($id, 'project_category');
+        return [
+            'id' => $id,
+            // -> z.B. ['fotografie' => 'Fotografie']
+            'categories' => is_array($terms) ? array_column($terms, 'name', 'slug') : [],
+        ];
+    }, $ids);
+}

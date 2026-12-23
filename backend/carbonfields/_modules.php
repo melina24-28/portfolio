@@ -24,6 +24,19 @@ Container::make('post_meta', 'Module')
                 Field::make('text', 'button_link', 'Button: Link')
                     ->set_help_text('z.B. https://... oder mailto:name@adresse.ch'),
             ])
+            // -> hero_sub
+            ->add_fields('hero_sub', 'Hero Unterseite', [
+                Field::make('textarea', 'title', 'Titel')->set_required()->set_rows(2)
+                    ->set_help_text('Jede neue Zeile wird auch auf der Website eine neue Zeile.'),
+                Field::make('text', 'subline', 'Text oben'),
+                Field::make('text', 'bottom_text', 'Text unten'),
+                Field::make('text', 'bottom_link', 'Text unten: Link')
+                    ->set_help_text('Freiwillig, z.B. https://... oder mailto:name@adresse.ch'),
+                Field::make('image', 'image', 'Bild')
+                    ->set_help_text('Freiwillig. Ohne Bild ist der Hintergrund grün.'),
+                Field::make('checkbox', 'has_scallop', 'Wellenrand unten (nur ohne Bild)'),
+                Field::make('checkbox', 'has_flowers', 'Blumen'),
+            ])
             // -> overview_projects
             ->add_fields('overview_projects', 'Übersicht Projekte', [
                 Field::make('text', 'label', 'Kleiner Titel'),
@@ -87,6 +100,32 @@ Container::make('post_meta', 'Module')
                     ->set_help_text('z.B. https://... oder mailto:name@adresse.ch'),
                 Field::make('checkbox', 'has_flower', 'Blume oben rechts'),
             ])
+            // -> projects_filter
+            ->add_fields('projects_filter', 'Alle Projekte mit Filter', [
+                Field::make('text', 'label', 'Kleiner Titel'),
+                Field::make('text', 'title', 'Titel')->set_required(),
+                Field::make('text', 'title_accent', 'Titel in Schreibschrift')
+                    ->set_help_text('Wird direkt nach dem Titel in Schreibschrift angezeigt. Die Projekte und Filter erscheinen automatisch.'),
+            ])
+            // -> timeline
+            ->add_fields('timeline', 'Werdegang', [
+                Field::make('text', 'label', 'Kleiner Titel'),
+                Field::make('text', 'title', 'Titel')->set_required(),
+                Field::make('text', 'title_accent', 'Titel in Schreibschrift')
+                    ->set_help_text('Wird direkt nach dem Titel in Schreibschrift angezeigt.'),
+                Field::make('complex', 'items', 'Stationen')
+                    ->set_help_text('Die älteste Station zuerst. Die Nummern (01, 02, ...) werden automatisch gesetzt, die Linie passt sich der Anzahl an.')
+                    ->add_fields([
+                        Field::make('text', 'period', 'Zeitraum')
+                            ->set_help_text('z.B. 2019-2022 oder 2024 - heute'),
+                        Field::make('text', 'title', 'Titel')->set_required(),
+                        Field::make('text', 'description', 'Beschreibung')
+                            ->set_help_text('z.B. Schule, Firma oder Schwerpunkt'),
+                    ])
+                    ->set_header_template('<%- title %>'),
+                Field::make('text', 'end_label', 'Text am Ende der Linie')
+                    ->set_help_text('z.B. Heute'),
+            ])
 
             // todo: add new modules here
             // -> SETTINGS
@@ -108,6 +147,9 @@ function render_modules (): void {
             case 'hero_front':
                 $module['image'] = get_media_by_id($module['image'], 'xl');
                 break;
+            case 'hero_sub':
+                $module['image'] = !empty($module['image']) ? get_media_by_id($module['image'], 'xl') : null;
+                break;
             case 'overview_projects':
                 $module['selection'] = array_map(function($item) {
                     return (int) $item['id'];
@@ -115,6 +157,9 @@ function render_modules (): void {
                 break;
             case 'text_image':
                 $module['image'] = get_media_by_id($module['image']);
+                break;
+            case 'projects_filter':
+                $module['projects'] = get_all_projects();
                 break;
         // todo: add data modifications for modules here as a new case
         }

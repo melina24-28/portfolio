@@ -17,6 +17,6 @@ $has_button = !empty($data['button_label']) && !empty($data['button_link']);
         <a class="button button--light" href="<?= esc_url($data['button_link']) ?>"><?= esc_html($data['button_label']) ?></a>
     <?php endif; ?>
     <?php if (!empty($data['has_flower'])) : ?>
-        <img class="flower-top" src="<?= esc_url(get_template_directory_uri() . '/frontend/assets/images/flower-small.svg') ?>" alt="">
+        <img class="flower-top" src="<?= esc_url(get_template_directory_uri() . '/frontend/assets/images/flower-small-blue.svg') ?>" alt="">
     <?php endif; ?>
 </section>
