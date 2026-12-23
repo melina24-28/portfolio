@@ -1,14 +1,18 @@
 <?php
 $data = $args['data'];
 $has_image = !empty($data['image']['src']);
-// -> Die Wellen sind grün und passen deshalb nur zum Hintergrund ohne Bild
+// -> Mit Bild ist der Text immer hell, die gewählte Farbe zeigt sich nur ohne Bild
+$background = $has_image ? 'green' : $data['background'];
+// -> Die Wellen haben die Hintergrundfarbe und passen deshalb nur ohne Bild
 $has_scallop = !empty($data['has_scallop']) && !$has_image;
 // -> Jede Zeile im Titelfeld wird einzeln ausgegeben, leere Zeilen werden weggelassen
 $lines = array_filter(array_map('trim', explode("\n", $data['title'])));
-$flower = get_template_directory_uri() . '/frontend/assets/images/flower-small.svg';
+// -> Auf Creme und Rosa braucht es die hellblaue Blume, damit sie sichtbar bleibt
+$flower_file = in_array($background, ['cream', 'rose'], true) ? 'flower-small-blue.svg' : 'flower-small.svg';
+$flower = get_template_directory_uri() . '/frontend/assets/images/' . $flower_file;
 ?>
 
-<section data-module="hero_sub" class="<?= $has_scallop ? 'scallop' : '' ?>">
+<section data-module="hero_sub" class="background--<?= esc_attr($background) ?> <?= $has_scallop ? 'scallop' : '' ?>">
     <?php if ($has_image) : ?>
         <img class="image" src="<?= esc_url($data['image']['src']) ?>" alt="">
     <?php endif; ?>

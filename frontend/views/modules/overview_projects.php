@@ -3,7 +3,7 @@ $data = $args['data'];
 $has_link = !empty($data['link_label']) && !empty($data['link_url']);
 ?>
 
-<section data-module="overview_projects">
+<section data-module="overview_projects" class="background--<?= esc_attr($data['background']) ?>">
     <div class="head">
         <div>
             <?php if (!empty($data['label'])) : ?>

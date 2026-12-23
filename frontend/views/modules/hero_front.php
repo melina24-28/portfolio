@@ -1,10 +1,14 @@
 <?php
 $data = $args['data'];
 $has_button = !empty($data['button_label']) && !empty($data['button_link']);
+$has_image = !empty($data['image']['src']);
+// -> Die gewählte Farbe zeigt sich nur ohne Bild
+$background = $has_image ? 'cream' : $data['background'];
+$has_light_button = !$has_image && $data['is_dark'];
 ?>
 
-<section data-module="hero_front">
-    <?php if (!empty($data['image']['src'])) : ?>
+<section data-module="hero_front" class="background--<?= esc_attr($background) ?>">
+    <?php if ($has_image) : ?>
         <img class="image" src="<?= esc_url($data['image']['src']) ?>" alt="">
     <?php endif; ?>
     <div class="intro">
@@ -19,7 +23,7 @@ $has_button = !empty($data['button_label']) && !empty($data['button_link']);
                 <p class="text"><?= nl2br(esc_html($data['text'])) ?></p>
             <?php endif; ?>
             <?php if ($has_button) : ?>
-                <a class="button" href="<?= esc_url($data['button_link']) ?>"><?= esc_html($data['button_label']) ?></a>
+                <a class="button <?= $has_light_button ? 'button--light' : '' ?>" href="<?= esc_url($data['button_link']) ?>"><?= esc_html($data['button_label']) ?></a>
             <?php endif; ?>
         </div>
     <?php endif; ?>

@@ -38,7 +38,7 @@ $height = $y + 160;
 $brush = wp_unique_id('brush-');
 ?>
 
-<section data-module="timeline">
+<section data-module="timeline" class="background--<?= esc_attr($data['background']) ?>">
     <div class="head">
         <?php if (!empty($data['label'])) : ?>
             <p class="section-label"><?= esc_html($data['label']) ?></p>

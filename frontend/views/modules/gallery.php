@@ -1,6 +1,5 @@
 <?php
 $data = $args['data'];
-$background = $data['background'] ?? 'cream';
 $has_title = !empty($data['title']) || !empty($data['title_accent']);
 // -> Ohne Bilder wird das Modul nicht angezeigt
 if (empty($data['images'])) {
@@ -8,7 +7,7 @@ if (empty($data['images'])) {
 }
 ?>
 
-<section data-module="gallery" class="background--<?= esc_attr($background) ?>">
+<section data-module="gallery" class="background--<?= esc_attr($data['background']) ?>">
     <?php if (!empty($data['label'])) : ?>
         <p class="section-label"><?= esc_html($data['label']) ?></p>
     <?php endif; ?>

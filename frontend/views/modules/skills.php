@@ -2,7 +2,7 @@
 $data = $args['data'];
 ?>
 
-<section data-module="skills">
+<section data-module="skills" class="background--<?= esc_attr($data['background']) ?>">
     <div class="head">
         <?php if (!empty($data['label'])) : ?>
             <p class="section-label"><?= esc_html($data['label']) ?></p>
@@ -44,6 +44,6 @@ $data = $args['data'];
         </ul>
     <?php endif; ?>
     <?php if (!empty($data['has_flower'])) : ?>
-        <img class="flower-top" src="<?= esc_url(get_template_directory_uri() . '/frontend/assets/images/flower.svg') ?>" alt="">
+        <img class="flower-top flower--<?= esc_attr($data['flower_side']) ?>" src="<?= esc_url(get_template_directory_uri() . '/frontend/assets/images/flower.svg') ?>" alt="">
     <?php endif; ?>
 </section>

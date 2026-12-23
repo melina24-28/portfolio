@@ -8,7 +8,7 @@ foreach ($data['projects'] as $project) {
 asort($categories);
 ?>
 
-<section data-module="projects_filter">
+<section data-module="projects_filter" class="background--<?= esc_attr($data['background']) ?>">
     <?php if (!empty($data['label'])) : ?>
         <p class="section-label"><?= esc_html($data['label']) ?></p>
     <?php endif; ?>

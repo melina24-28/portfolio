@@ -1,12 +1,11 @@
 <?php
 $data = $args['data'];
-$background = $data['background'] ?? 'cream';
 $has_button = !empty($data['button_label']) && !empty($data['button_link']);
 // -> Die zweite Spalte gibt es nur, wenn sie ausgewählt und ausgefüllt ist
 $has_columns = ($data['columns'] ?? 'one') === 'two' && !empty($data['text_right']);
 ?>
 
-<section data-module="text" class="background--<?= esc_attr($background) ?>">
+<section data-module="text" class="background--<?= esc_attr($data['background']) ?>">
     <div class="head">
         <?php if (!empty($data['label'])) : ?>
             <p class="section-label"><?= esc_html($data['label']) ?></p>
@@ -28,7 +27,7 @@ $has_columns = ($data['columns'] ?? 'one') === 'two' && !empty($data['text_right
             </div>
         <?php endif; ?>
         <?php if ($has_button) : ?>
-            <a class="button <?= $background === 'green' ? 'button--light' : '' ?>" href="<?= esc_url($data['button_link']) ?>"><?= esc_html($data['button_label']) ?></a>
+            <a class="button <?= $data['is_dark'] ? 'button--light' : '' ?>" href="<?= esc_url($data['button_link']) ?>"><?= esc_html($data['button_label']) ?></a>
         <?php endif; ?>
     </div>
 </section>

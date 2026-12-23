@@ -13,17 +13,21 @@
     --color-rose: #dac6c9;
     --color-olive: #686251;
     --color-accent: #9c6460;
+    /* Farbe für Hervorhebungen, auf dunklen Hintergründen wird sie hell */
+    --color-highlight: var(--color-accent);
     /* gaps & sizes */
     --gap-around: clamp(20px, 3vw, 40px);
     --gap-content: clamp(20px, 18vw - 56px, 260px);
-    --header-height: clamp(68px, 8vw, 98px);
+    --header-gap: clamp(10px, 1.2vw, 20px);
+    /* Header inklusive Abstand zum oberen Rand */
+    --header-height: calc(var(--header-gap) + clamp(54px, 4.4vw, 64px));
     /* fonts */
     --font-script: 'Mrs Saint Delafield', cursive;
     --font-display: 'Meddon', cursive;
     --font-h1: normal clamp(80px, 16vw, 200px)/1.1 var(--font-script);
     --font-h2: normal clamp(34px, 4vw, 50px)/1.2 'Italiana', serif;
     --font-text: normal clamp(16px, 1.6vw, 20px)/1.4 'Telex', sans-serif;
-    --font-nav: 500 clamp(13px, 1.6vw, 20px)/1.2 'Instrument Sans', sans-serif;
+    --font-nav: 500 clamp(13px, 1.2vw, 16px)/1.2 'Instrument Sans', sans-serif;
     --font-subline: normal clamp(14px, 1.6vw, 20px)/1.4 'Instrument Sans', sans-serif;
     --font-label: normal 12px/1.4 'Instrument Sans', sans-serif;
 }
@@ -36,28 +40,32 @@ body {
 /* Styling of all available layout components. */
 [data-layout="header"] {
     position: sticky;
-    top: var(--wp-admin--admin-bar--height, 0px);
+    top: calc(var(--wp-admin--admin-bar--height, 0px) + var(--header-gap));
     z-index: 100;
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 20px;
-    min-height: var(--header-height);
-    padding: 12px var(--gap-around);
+    width: min(100% - 2 * var(--header-gap), 720px);
+    min-height: calc(var(--header-height) - var(--header-gap));
+    margin: var(--header-gap) auto 0;
+    padding: 8px clamp(18px, 2.4vw, 32px);
     background-color: rgb(255 252 249 / 60%);
     backdrop-filter: blur(8px);
-    border-bottom: 1px solid var(--color-green);
+    /* Dunkel statt grün, damit der Rand auf jeder Farbe sichtbar bleibt */
+    border: 1px solid rgb(from var(--color-text) r g b / 60%);
+    border-radius: 32px;
     .logo {
         display: block;
         width: auto;
-        height: clamp(40px, 4.5vw, 56px);
+        height: clamp(32px, 2.8vw, 40px);
     }
     .nav {
         list-style: none;
         display: flex;
         flex-wrap: wrap;
         justify-content: flex-end;
-        gap: 8px clamp(14px, 5vw, 64px);
+        gap: 8px clamp(14px, 3vw, 44px);
         a {
             color: var(--color-text);
             font: var(--font-nav);
@@ -249,6 +257,45 @@ body {
     overflow: clip;
     position: relative;
     width: 100%;
+    background-color: var(--background);
+    /* Schliesst die feine Lücke zwischen zwei gleichfarbigen Modulen */
+    box-shadow: 0 1px 0 var(--background);
+    /* Als erstes Modul reicht die Farbe bis hinter den Header */
+    &:first-child:not([data-module^="hero"]) {
+        margin-top: calc(-1 * var(--header-height));
+        border-top: var(--header-height) solid transparent;
+    }
+}
+/* Hintergrundfarben, im Backend bei jedem Modul wählbar */
+.background--cream {
+    --background: var(--color-cream);
+}
+.background--blue {
+    --background: var(--color-blue);
+}
+.background--rose {
+    --background: var(--color-rose);
+}
+.background--green {
+    --background: var(--color-green);
+}
+.background--accent {
+    --background: var(--color-accent);
+}
+.background--green,
+.background--accent {
+    --color-highlight: var(--color-blue);
+    color: var(--color-white);
+}
+.background--green .section-title {
+    color: var(--color-blue);
+}
+/* Feiner Schatten, damit die weisse Blume auf Creme sichtbar bleibt */
+.background--cream {
+    > .flower,
+    > .flower-top {
+        filter: drop-shadow(0 0 1px rgb(80 80 80 / 45%));
+    }
 }
 [data-module="example"] {
     display: flex;
@@ -304,6 +351,16 @@ body {
         color: var(--color-olive);
         font: var(--font-h1);
     }
+    /* Ohne Bild auf dunkler Farbe werden auch Titel und Subline hell */
+    &.background--green,
+    &.background--accent {
+        .title {
+            color: var(--color-highlight);
+        }
+        .subline {
+            color: inherit;
+        }
+    }
     .bottom {
         position: relative;
         display: flex;
@@ -317,7 +374,6 @@ body {
     }
 }
 [data-module="hero_sub"] {
-    z-index: 1;
     overflow: visible;
     display: flex;
     flex-direction: column;
@@ -327,8 +383,6 @@ body {
     /* Etwas weniger hoch als der Bildschirm, damit der Wellenrand sichtbar bleibt. */
     min-height: max(460px, min(59.4vw, 100svh - 90px));
     padding: calc(var(--header-height) + 40px) var(--gap-around) 48px;
-    background-color: var(--color-green);
-    color: var(--color-white);
     text-align: center;
     /* Als erstes Modul liegt der Hero hinter dem transparenten Header. */
     &:first-child {
@@ -356,7 +410,7 @@ body {
     }
     .title {
         position: relative;
-        color: var(--color-blue);
+        color: var(--color-highlight);
         font: normal clamp(36px, min(8vw, 14.5svh), 138px)/1.1 var(--font-display);
         /* Macht die feine Schrift etwas kräftiger */
         -webkit-text-stroke: 0.025em currentColor;
@@ -390,7 +444,6 @@ body {
 }
 [data-module="overview_projects"] {
     padding: clamp(60px, 8.5vw, 140px) var(--gap-content);
-    background-color: var(--color-blue);
     .head {
         display: grid;
         grid-template-columns: 610fr 290fr;
@@ -424,24 +477,20 @@ body {
 }
 
 [data-module="text_image"] {
-    z-index: 1;
-    overflow: visible;
+    /* Blume und Wellen dürfen unten herausragen, aber seitlich nicht scrollen. */
+    overflow-x: clip;
+    overflow-y: visible;
     display: grid;
     grid-template-columns: 290fr 610fr;
     align-items: start;
     gap: 30px;
     /* Höhe richtet sich auch nach dem Bildschirm, damit das Ende des Moduls sichtbar bleibt. */
     padding: clamp(48px, min(8.5vw, 10svh), 140px) var(--gap-content);
-    background-color: var(--color-green);
-    color: var(--color-white);
     .image {
         display: block;
         width: 100%;
         aspect-ratio: 265 / 316;
         object-fit: cover;
-    }
-    .section-title {
-        color: var(--color-blue);
     }
     .text-columns {
         margin-top: 30px;
@@ -452,14 +501,20 @@ body {
     }
     .flower {
         position: absolute;
-        left: -4.2vw;
         bottom: 0;
-        z-index: 1;
+        z-index: 2;
         width: clamp(120px, 19.2vw, 300px);
         height: auto;
         /* Die Blume sitzt auf der Kante und ragt ins nächste Modul. */
         transform: translateY(39%);
         pointer-events: none;
+    }
+    .flower--left {
+        left: -4.2vw;
+    }
+    .flower--right {
+        right: -4.2vw;
+        transform: translateY(39%) scaleX(-1);
     }
 }
 
@@ -469,19 +524,6 @@ body {
     align-items: start;
     gap: 30px;
     padding: clamp(72px, 8.5vw, 140px) var(--gap-content);
-    &.background--blue {
-        background-color: var(--color-blue);
-    }
-    &.background--rose {
-        background-color: var(--color-rose);
-    }
-    &.background--green {
-        background-color: var(--color-green);
-        color: var(--color-white);
-        .section-title {
-            color: var(--color-blue);
-        }
-    }
     .content {
         /* Beginnt auf der Höhe des Titels */
         padding-top: 54px;
@@ -493,7 +535,6 @@ body {
 }
 
 [data-module="skills"] {
-    z-index: 1;
     /* Die Blume darf oben herausragen, aber seitlich nicht scrollen. */
     overflow-x: clip;
     overflow-y: visible;
@@ -502,16 +543,15 @@ body {
     align-items: start;
     gap: 30px;
     padding: clamp(72px, min(13vw, 17svh), 200px) var(--gap-content);
-    background-color: var(--color-rose);
     .list {
         /* Beginnt auf der Höhe des Titels */
         margin: 46px 0 0;
         padding: 0;
         list-style: none;
-        border-top: 1px solid rgb(80 80 80 / 35%);
+        border-top: 1px solid rgb(from currentColor r g b / 35%);
     }
     .item {
-        border-bottom: 1px solid rgb(80 80 80 / 35%);
+        border-bottom: 1px solid rgb(from currentColor r g b / 35%);
     }
     .row {
         display: grid;
@@ -540,7 +580,7 @@ body {
     summary.row {
         cursor: pointer;
         &:hover .title, &:focus-visible .title {
-            color: var(--color-accent);
+            color: var(--color-highlight);
         }
     }
     .icon {
@@ -563,7 +603,7 @@ body {
     }
     details[open] {
         .title {
-            color: var(--color-accent);
+            color: var(--color-highlight);
         }
         .icon::after {
             transform: rotate(0deg);
@@ -588,23 +628,27 @@ body {
     .flower-top {
         position: absolute;
         top: 0;
-        right: -3.4vw;
+        z-index: 2;
         width: clamp(96px, 15.2vw, 240px);
         height: auto;
-        /* Gespiegelt, sitzt auf der oberen Kante und ragt ins vorherige Modul. */
-        transform: translateY(-27%) scaleX(-1);
+        /* Sitzt auf der oberen Kante und ragt ins vorherige Modul. */
+        transform: translateY(-27%);
         pointer-events: none;
+    }
+    .flower--left {
+        left: -3.4vw;
+    }
+    .flower--right {
+        right: -3.4vw;
+        transform: translateY(-27%) scaleX(-1);
     }
 }
 
 [data-module="cta"] {
-    z-index: 1;
     /* Die Blume darf oben herausragen, aber seitlich nicht scrollen. */
     overflow-x: clip;
     overflow-y: visible;
     padding: clamp(56px, 8vw, 130px) var(--gap-content) clamp(48px, 5.5vw, 90px);
-    background-color: var(--color-accent);
-    color: var(--color-white);
     .section-title {
         max-width: 12.2em;
         /* Schreibschrift bleibt zusammen auf einer Zeile */
@@ -619,12 +663,19 @@ body {
     .flower-top {
         position: absolute;
         top: 0;
-        right: 0;
+        z-index: 2;
         width: clamp(72px, 9vw, 150px);
         height: auto;
-        /* So liegt die Kante hinter den Blütenblättern, und dazwischen ist kein Rot sichtbar. */
-        transform: translate(23%, -25%);
         pointer-events: none;
+    }
+    /* So liegt die Kante hinter den Blütenblättern, und dazwischen ist keine Farbe sichtbar. */
+    .flower--left {
+        left: 0;
+        transform: translate(-23%, -25%) scaleX(-1);
+    }
+    .flower--right {
+        right: 0;
+        transform: translate(23%, -25%);
     }
 }
 
@@ -666,7 +717,11 @@ body {
     align-items: start;
     gap: 30px;
     padding: clamp(72px, 8vw, 130px) var(--gap-content);
-    background-color: var(--color-blue);
+    /* Auf dunklem Hintergrund ist auch die Linie hell */
+    &.background--green,
+    &.background--accent {
+        --line-color: var(--color-blue);
+    }
     .timeline {
         container-type: inline-size;
         margin: 0 -18.8% 0 9%;
@@ -686,7 +741,7 @@ body {
     }
     .strokes {
         fill: none;
-        stroke: var(--color-green);
+        stroke: var(--line-color, var(--color-green));
         stroke-linecap: round;
     }
     /* Vier Striche übereinander ergeben den Pinselstrich, er beginnt fein und wird breiter */
@@ -729,7 +784,7 @@ body {
         place-items: center;
         width: max(28px, 30 * var(--u));
         height: max(28px, 30 * var(--u));
-        border: 1px solid rgb(80 80 80 / 45%);
+        border: 1px solid rgb(from currentColor r g b / 45%);
         border-radius: 50%;
         font: normal max(11px, 10 * var(--u))/1 'Instrument Sans', sans-serif;
         transform: translate(-50%, -50%);
@@ -762,7 +817,7 @@ body {
     }
     .title {
         margin: 0;
-        color: var(--color-accent);
+        color: var(--color-highlight);
         font: normal max(19px, 21 * var(--u))/1.25 'Italiana', serif;
     }
     .end {
@@ -777,12 +832,6 @@ body {
 
 [data-module="gallery"] {
     padding: clamp(60px, 8vw, 130px) var(--gap-content);
-    &.background--blue {
-        background-color: var(--color-blue);
-    }
-    &.background--rose {
-        background-color: var(--color-rose);
-    }
     .section-title {
         max-width: 12.2em;
     }
@@ -808,7 +857,7 @@ body {
         aspect-ratio: var(--ratio);
         overflow: hidden;
         &:focus-visible {
-            outline: 2px solid var(--color-accent);
+            outline: 2px solid var(--color-highlight);
             outline-offset: 4px;
         }
     }
@@ -895,7 +944,7 @@ body:has(.lightbox[open]) {
 /* Styling of all available teaser components. */
 [data-teaser="project"] {
     display: block;
-    color: var(--color-text);
+    color: inherit;
     text-decoration: none;
     .media {
         position: relative;
@@ -984,6 +1033,25 @@ body:has(.lightbox[open]) {
         color: var(--color-white);
     }
 }
+/* Filter und Pfeil auf dunklem Hintergrund */
+.background--green,
+.background--accent {
+    .button--filter {
+        border-color: var(--color-white);
+        color: var(--color-white);
+        &:hover, &:focus-visible, &[aria-pressed="true"] {
+            background-color: var(--color-white);
+            color: var(--color-accent);
+        }
+    }
+    .arrow-link {
+        color: var(--color-white);
+        .arrow-circle {
+            background-color: var(--color-white);
+            color: var(--color-accent);
+        }
+    }
+}
 .section-label {
     margin-bottom: 30px;
     font: normal clamp(13px, 1.2vw, 15px)/1.4 'Instrument Sans', sans-serif;
@@ -1045,9 +1113,10 @@ body:has(.lightbox[open]) {
     position: absolute;
     top: calc(100% - 1px);
     left: 0;
+    z-index: 1;
     width: 100%;
     height: calc(var(--size) / 2);
-    background: radial-gradient(circle at 50% 0, var(--color-green) calc(var(--size) / 2 - 1px), transparent calc(var(--size) / 2)) 50% 0 / var(--size) 100% repeat-x;
+    background: radial-gradient(circle at 50% 0, var(--background) calc(var(--size) / 2 - 1px), transparent calc(var(--size) / 2)) 50% 0 / var(--size) calc(100% + 2px) repeat-x;
     pointer-events: none;
 }
 
@@ -1238,6 +1307,13 @@ body:has(.lightbox[open]) {
             --offset: 0px;
             grid-template-columns: 1fr;
         }
+    }
+    /* Platz für die Blume, wenn sie links über dem Titel sitzt */
+    [data-module="skills"]:has(> .flower--left) {
+        padding-top: 112px;
+    }
+    [data-module="cta"]:has(> .flower--left) {
+        padding-top: 84px;
     }
     [data-module="skills"] {
         grid-template-columns: 1fr;

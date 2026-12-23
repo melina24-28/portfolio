@@ -5,7 +5,7 @@ $has_button = !empty($data['button_label']) && !empty($data['button_link']);
 $has_columns = ($data['columns'] ?? 'one') === 'two' && !empty($data['text_right']);
 ?>
 
-<section data-module="text_image" class="<?= !empty($data['has_scallop']) ? 'scallop' : '' ?>">
+<section data-module="text_image" class="background--<?= esc_attr($data['background']) ?> <?= !empty($data['has_scallop']) ? 'scallop' : '' ?>">
     <div class="media <?= !empty($data['has_stamp']) ? 'stamp' : '' ?>">
         <?php if (!empty($data['image']['src'])) : ?>
             <img class="image" src="<?= esc_url($data['image']['src']) ?>" alt="<?= esc_attr($data['image']['alt']) ?>">
@@ -30,10 +30,10 @@ $has_columns = ($data['columns'] ?? 'one') === 'two' && !empty($data['text_right
             </div>
         <?php endif; ?>
         <?php if ($has_button) : ?>
-            <a class="button button--light" href="<?= esc_url($data['button_link']) ?>"><?= esc_html($data['button_label']) ?></a>
+            <a class="button <?= $data['is_dark'] ? 'button--light' : '' ?>" href="<?= esc_url($data['button_link']) ?>"><?= esc_html($data['button_label']) ?></a>
         <?php endif; ?>
     </div>
     <?php if (!empty($data['has_flower'])) : ?>
-        <img class="flower" src="<?= esc_url(get_template_directory_uri() . '/frontend/assets/images/flower.svg') ?>" alt="">
+        <img class="flower flower--<?= esc_attr($data['flower_side']) ?>" src="<?= esc_url(get_template_directory_uri() . '/frontend/assets/images/flower.svg') ?>" alt="">
     <?php endif; ?>
 </section>

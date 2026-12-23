@@ -2,6 +2,59 @@
 use Carbon_Fields\Container;
 use Carbon_Fields\Field;
 
+// -> Hintergrundfarben, die im Backend zur Auswahl stehen
+const BACKGROUND_COLORS = [
+    'cream' => 'Creme',
+    'blue' => 'Hellblau',
+    'rose' => 'Rosa',
+    'green' => 'Grün',
+    'accent' => 'Rot',
+];
+// -> Auf diesen Farben werden Texte, Linien und Buttons hell angezeigt
+const DARK_BACKGROUNDS = ['green', 'accent'];
+// -> Farbe eines Moduls, solange im Backend nichts anderes ausgewählt ist
+const DEFAULT_BACKGROUNDS = [
+    'hero_front' => 'cream',
+    'hero_sub' => 'green',
+    'overview_projects' => 'blue',
+    'text_image' => 'green',
+    'text' => 'cream',
+    'skills' => 'rose',
+    'cta' => 'accent',
+    'projects_filter' => 'cream',
+    'timeline' => 'blue',
+    'gallery' => 'cream',
+];
+// -> Seite der Blume, solange im Backend nichts anderes ausgewählt ist
+const DEFAULT_FLOWER_SIDES = [
+    'text_image' => 'left',
+    'skills' => 'right',
+    'cta' => 'right',
+];
+
+// -> Auswahlfeld für die Hintergrundfarbe, die Standardfarbe des Moduls steht zuoberst
+function get_background_field (string $module_type) {
+    $default = DEFAULT_BACKGROUNDS[$module_type];
+    return Field::make('select', 'background', 'Hintergrundfarbe')
+        ->set_options([$default => BACKGROUND_COLORS[$default]] + BACKGROUND_COLORS)
+        ->set_default_value($default);
+}
+
+// -> Auswahlfeld für die Seite der Blume, erscheint nur mit eingeschalteter Blume
+function get_flower_side_field (string $module_type) {
+    $sides = ['left' => 'Links', 'right' => 'Rechts'];
+    $default = DEFAULT_FLOWER_SIDES[$module_type];
+    return Field::make('select', 'flower_side', 'Seite der Blume')
+        ->set_options([$default => $sides[$default]] + $sides)
+        ->set_default_value($default)
+        ->set_conditional_logic([
+            [
+                'field' => 'has_flower',
+                'value' => true,
+            ],
+        ]);
+}
+
 // -> Konfiguration der verschiedenen Module
 Container::make('post_meta', 'Weitere Inhalte (Module)')
     ->where('post_type', '=', 'page')
@@ -18,12 +71,14 @@ Container::make('post_meta', 'Weitere Inhalte (Module)')
             ->add_fields('hero_front', 'Hero Startseite', [
                 Field::make('text', 'title', 'Titel')->set_required(),
                 Field::make('textarea', 'subline', 'Subline'),
-                Field::make('image', 'image', 'Bild')->set_required(),
+                Field::make('image', 'image', 'Bild')
+                    ->set_help_text('Freiwillig. Ohne Bild ist die Hintergrundfarbe sichtbar.'),
                 Field::make('textarea', 'text', 'Text unten links'),
                 Field::make('text', 'button_label', 'Button: Text')
                     ->set_help_text('Der Button erscheint nur, wenn Text und Link ausgefüllt sind.'),
                 Field::make('text', 'button_link', 'Button: Link')
                     ->set_help_text('z.B. https://... oder mailto:name@adresse.ch'),
+                get_background_field('hero_front'),
             ])
             // -> hero_sub
             ->add_fields('hero_sub', 'Hero Unterseite', [
@@ -34,7 +89,8 @@ Container::make('post_meta', 'Weitere Inhalte (Module)')
                 Field::make('text', 'bottom_link', 'Text unten: Link')
                     ->set_help_text('Freiwillig, z.B. https://... oder mailto:name@adresse.ch'),
                 Field::make('image', 'image', 'Bild')
-                    ->set_help_text('Freiwillig. Ohne Bild ist der Hintergrund grün.'),
+                    ->set_help_text('Freiwillig. Ohne Bild ist die Hintergrundfarbe sichtbar.'),
+                get_background_field('hero_sub'),
                 Field::make('checkbox', 'has_scallop', 'Wellenrand unten (nur ohne Bild)'),
                 Field::make('checkbox', 'has_flowers', 'Blumen'),
             ])
@@ -55,6 +111,7 @@ Container::make('post_meta', 'Weitere Inhalte (Module)')
                 Field::make('text', 'link_label', 'Pfeil-Link: Text')
                     ->set_help_text('Der Pfeil erscheint nur, wenn Text und Link ausgefüllt sind.'),
                 Field::make('text', 'link_url', 'Pfeil-Link: Link'),
+                get_background_field('overview_projects'),
             ])
             // -> text_image
             ->add_fields('text_image', 'Text mit Bild', [
@@ -84,7 +141,9 @@ Container::make('post_meta', 'Weitere Inhalte (Module)')
                     ->set_help_text('z.B. https://... oder mailto:name@adresse.ch'),
                 Field::make('checkbox', 'has_stamp', 'Briefmarken-Rahmen um das Bild'),
                 Field::make('checkbox', 'has_scallop', 'Wellenrand unten'),
-                Field::make('checkbox', 'has_flower', 'Blume unten links'),
+                Field::make('checkbox', 'has_flower', 'Blume unten'),
+                get_flower_side_field('text_image'),
+                get_background_field('text_image'),
             ])
             // -> text
             ->add_fields('text', 'Text', [
@@ -107,14 +166,7 @@ Container::make('post_meta', 'Weitere Inhalte (Module)')
                             'value' => 'two',
                         ],
                     ]),
-                Field::make('select', 'background', 'Hintergrundfarbe')
-                    ->set_options([
-                        'cream' => 'Creme',
-                        'blue' => 'Hellblau',
-                        'rose' => 'Rosa',
-                        'green' => 'Grün',
-                    ])
-                    ->set_default_value('cream'),
+                get_background_field('text'),
                 Field::make('text', 'button_label', 'Button: Text')
                     ->set_help_text('Der Button erscheint nur, wenn Text und Link ausgefüllt sind.'),
                 Field::make('text', 'button_link', 'Button: Link')
@@ -135,7 +187,9 @@ Container::make('post_meta', 'Weitere Inhalte (Module)')
                             ->set_help_text('Freiwillig. Erscheint beim Aufklappen. Ohne Text ist die Zeile nicht anklickbar.'),
                     ])
                     ->set_header_template('<%- title %>'),
-                Field::make('checkbox', 'has_flower', 'Blume oben rechts'),
+                Field::make('checkbox', 'has_flower', 'Blume oben'),
+                get_flower_side_field('skills'),
+                get_background_field('skills'),
             ])
             // -> cta
             ->add_fields('cta', 'Kontakt-Aufruf', [
@@ -147,7 +201,9 @@ Container::make('post_meta', 'Weitere Inhalte (Module)')
                     ->set_help_text('Der Button erscheint nur, wenn Text und Link ausgefüllt sind.'),
                 Field::make('text', 'button_link', 'Button: Link')
                     ->set_help_text('z.B. https://... oder mailto:name@adresse.ch'),
-                Field::make('checkbox', 'has_flower', 'Blume oben rechts'),
+                Field::make('checkbox', 'has_flower', 'Blume oben'),
+                get_flower_side_field('cta'),
+                get_background_field('cta'),
             ])
             // -> projects_filter
             ->add_fields('projects_filter', 'Alle Projekte mit Filter', [
@@ -155,6 +211,7 @@ Container::make('post_meta', 'Weitere Inhalte (Module)')
                 Field::make('text', 'title', 'Titel')->set_required(),
                 Field::make('text', 'title_accent', 'Titel in Schreibschrift')
                     ->set_help_text('Wird direkt nach dem Titel in Schreibschrift angezeigt. Die Projekte und Filter erscheinen automatisch.'),
+                get_background_field('projects_filter'),
             ])
             // -> timeline
             ->add_fields('timeline', 'Werdegang', [
@@ -174,6 +231,7 @@ Container::make('post_meta', 'Weitere Inhalte (Module)')
                     ->set_header_template('<%- title %>'),
                 Field::make('text', 'end_label', 'Text am Ende der Linie')
                     ->set_help_text('z.B. Heute'),
+                get_background_field('timeline'),
             ])
             // -> gallery
             ->add_fields('gallery', 'Galerie', [
@@ -184,13 +242,7 @@ Container::make('post_meta', 'Weitere Inhalte (Module)')
                 Field::make('media_gallery', 'images', 'Bilder')
                     ->set_type(['image'])
                     ->set_help_text('Mehrere Bilder auf einmal auswählen, die Reihenfolge lässt sich durch Ziehen ändern.'),
-                Field::make('select', 'background', 'Hintergrundfarbe')
-                    ->set_options([
-                        'cream' => 'Creme',
-                        'blue' => 'Hellblau',
-                        'rose' => 'Rosa',
-                    ])
-                    ->set_default_value('cream'),
+                get_background_field('gallery'),
             ])
 
             // todo: add new modules here
@@ -224,14 +276,17 @@ function render_modules (): void {
         return;
     }
     foreach ($modules as $module) {
+        $type = $module['_type'];
+        // -> Module ohne gespeicherte Auswahl behalten ihre Standardfarbe und die gewohnte Seite der Blume
+        $module['background'] = ($module['background'] ?? '') ?: (DEFAULT_BACKGROUNDS[$type] ?? 'cream');
+        $module['flower_side'] = ($module['flower_side'] ?? '') ?: (DEFAULT_FLOWER_SIDES[$type] ?? 'right');
+        $module['is_dark'] = in_array($module['background'], DARK_BACKGROUNDS, true);
         // -> Modifiziere die Daten des Moduls, falls nötig, basierend auf dem Modultyp
         switch ($module['_type']) { 
             case 'example':
                 $module['image'] = get_media_by_id($module['image'], 'full');
                 break;
             case 'hero_front':
-                $module['image'] = get_media_by_id($module['image'], 'xl');
-                break;
             case 'hero_sub':
                 $module['image'] = !empty($module['image']) ? get_media_by_id($module['image'], 'xl') : null;
                 break;
