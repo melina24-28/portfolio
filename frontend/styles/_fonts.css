@@ -7,3 +7,63 @@
     font-display: swap;
     src: url('../assets/fonts/filename.woff2') format('woff2');
 }*/
+
+/*--- Instrument Sans ---*/
+/*regular*/
+@font-face {
+    font-family: 'Instrument Sans';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('../assets/fonts/instrument-sans-regular.woff2') format('woff2');
+}
+
+/*--- Instrument Sans ---*/
+/*medium*/
+@font-face {
+    font-family: 'Instrument Sans';
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url('../assets/fonts/instrument-sans-medium.woff2') format('woff2');
+}
+
+/*--- Italiana ---*/
+/*regular*/
+@font-face {
+    font-family: 'Italiana';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('../assets/fonts/italiana-regular.woff2') format('woff2');
+}
+
+/*--- Meddon ---*/
+/*regular*/
+@font-face {
+    font-family: 'Meddon';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('../assets/fonts/meddon-regular.woff2') format('woff2');
+}
+
+/*--- Mrs Saint Delafield ---*/
+/*regular*/
+@font-face {
+    font-family: 'Mrs Saint Delafield';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('../assets/fonts/mrs-saint-delafield-regular.woff2') format('woff2');
+}
+
+/*--- Telex ---*/
+/*regular*/
+@font-face {
+    font-family: 'Telex';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('../assets/fonts/telex-regular.woff2') format('woff2');
+}

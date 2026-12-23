@@ -14,3 +14,12 @@ function get_globals_socials () {
         return $item;
     }, $socials); 
 }
+
+function get_globals_footer(): array {
+    return [
+        'lettering' => carbon_get_theme_option('footer_lettering'),
+        'contact_title' => carbon_get_theme_option('footer_contact_title'),
+        'email' => carbon_get_theme_option('email'),
+        'socials_title' => carbon_get_theme_option('footer_socials_title'),
+    ];
+}

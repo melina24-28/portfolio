@@ -18,6 +18,11 @@ Container::make('post_meta', 'Module')
                 Field::make('text', 'title', 'Titel')->set_required(),
                 Field::make('textarea', 'subline', 'Subline'),
                 Field::make('image', 'image', 'Bild')->set_required(),
+                Field::make('textarea', 'text', 'Text unten links'),
+                Field::make('text', 'button_label', 'Button: Text')
+                    ->set_help_text('Der Button erscheint nur, wenn Text und Link ausgefüllt sind.'),
+                Field::make('text', 'button_link', 'Button: Link')
+                    ->set_help_text('z.B. https://... oder mailto:name@adresse.ch'),
             ])
             // -> overview_projects
             ->add_fields('overview_projects', 'Übersicht Projekte', [
@@ -49,7 +54,7 @@ function render_modules (): void {
                 $module['image'] = get_media_by_id($module['image'], 'full');
                 break;
             case 'hero_front':
-                $module['image'] = get_media_by_id($module['image']);
+                $module['image'] = get_media_by_id($module['image'], 'xl');
                 break;
             case 'overview_projects':
                 $module['selection'] = array_map(function($item) {
