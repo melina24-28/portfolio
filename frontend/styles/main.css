@@ -304,6 +304,141 @@ body {
     }
 }
 
+[data-module="skills"] {
+    z-index: 1;
+    /* Die Blume darf oben herausragen, aber seitlich nicht scrollen. */
+    overflow-x: clip;
+    overflow-y: visible;
+    display: grid;
+    grid-template-columns: 290fr 610fr;
+    align-items: start;
+    gap: 30px;
+    padding: clamp(72px, min(13vw, 17svh), 200px) var(--gap-content);
+    background-color: var(--color-rose);
+    .list {
+        /* Beginnt auf der Höhe des Titels */
+        margin: 46px 0 0;
+        padding: 0;
+        list-style: none;
+        border-top: 1px solid rgb(80 80 80 / 35%);
+    }
+    .item {
+        border-bottom: 1px solid rgb(80 80 80 / 35%);
+    }
+    .row {
+        display: grid;
+        grid-template-columns: 30px 1fr 1fr 20px;
+        align-items: center;
+        gap: 4px 16px;
+        min-height: 78px;
+        padding: 14px 0;
+        list-style: none;
+        &::-webkit-details-marker {
+            display: none;
+        }
+    }
+    .number,
+    .description {
+        font: var(--font-label);
+    }
+    .description {
+        text-transform: uppercase;
+    }
+    .title {
+        font: normal clamp(24px, 2.3vw, 32px)/1.2 'Italiana', serif;
+        transition: color 0.3s;
+    }
+    /* Aufklappen: Plus wird zum Minus */
+    summary.row {
+        cursor: pointer;
+        &:hover .title, &:focus-visible .title {
+            color: var(--color-accent);
+        }
+    }
+    .icon {
+        position: relative;
+        width: 20px;
+        height: 20px;
+        &::before, &::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            width: 100%;
+            height: 1px;
+            background-color: currentColor;
+            transition: transform 0.3s;
+        }
+        &::after {
+            transform: rotate(90deg);
+        }
+    }
+    details[open] {
+        .title {
+            color: var(--color-accent);
+        }
+        .icon::after {
+            transform: rotate(0deg);
+        }
+    }
+    /* Weiches Auf- und Zuklappen, ältere Browser klappen ohne Animation */
+    details {
+        interpolate-size: allow-keywords;
+        &::details-content {
+            height: 0;
+            overflow: clip;
+            transition: height 0.3s, content-visibility 0.3s allow-discrete;
+        }
+        &[open]::details-content {
+            height: auto;
+        }
+    }
+    .details-text {
+        padding: 4px 36px 28px 46px;
+        font-size: clamp(15px, 1.3vw, 17px);
+    }
+    .flower-top {
+        position: absolute;
+        top: 0;
+        right: -3.4vw;
+        width: clamp(96px, 15.2vw, 240px);
+        height: auto;
+        /* Gespiegelt, sitzt auf der oberen Kante und ragt ins vorherige Modul. */
+        transform: translateY(-27%) scaleX(-1);
+        pointer-events: none;
+    }
+}
+
+[data-module="cta"] {
+    z-index: 1;
+    /* Die Blume darf oben herausragen, aber seitlich nicht scrollen. */
+    overflow-x: clip;
+    overflow-y: visible;
+    padding: clamp(56px, 8vw, 130px) var(--gap-content) clamp(48px, 5.5vw, 90px);
+    background-color: var(--color-accent);
+    color: var(--color-white);
+    .section-title {
+        max-width: 12.2em;
+        /* Schreibschrift bleibt zusammen auf einer Zeile */
+        .accent {
+            display: inline-block;
+        }
+    }
+    .button {
+        display: flex;
+        margin: clamp(40px, 5vw, 72px) 0 0 auto;
+    }
+    .flower-top {
+        position: absolute;
+        top: 0;
+        right: -1.5vw;
+        width: clamp(72px, 9vw, 150px);
+        height: auto;
+        transform: translateY(-15%);
+        pointer-events: none;
+    }
+}
+
 /* Styling of all available teaser components. */
 [data-teaser="project"] {
     display: block;
@@ -467,6 +602,19 @@ body {
         }
         .arrow-link {
             margin-right: 20px;
+        }
+    }
+    [data-module="skills"] {
+        grid-template-columns: 1fr;
+        .list {
+            margin-top: 0;
+        }
+        .row {
+            grid-template-columns: 30px 1fr 20px;
+        }
+        .description {
+            grid-row: 2;
+            grid-column: 2;
         }
     }
     [data-module="text_image"] {

@@ -58,6 +58,35 @@ Container::make('post_meta', 'Module')
                 Field::make('checkbox', 'has_scallop', 'Wellenrand unten'),
                 Field::make('checkbox', 'has_flower', 'Blume unten links'),
             ])
+            // -> skills
+            ->add_fields('skills', 'Skills', [
+                Field::make('text', 'label', 'Kleiner Titel'),
+                Field::make('text', 'title', 'Titel')->set_required(),
+                Field::make('text', 'title_accent', 'Titel in Schreibschrift')
+                    ->set_help_text('Wird direkt nach dem Titel in Schreibschrift angezeigt.'),
+                Field::make('complex', 'items', 'Liste der Skills')
+                    ->set_help_text('Die Nummern (01, 02, ...) werden automatisch gesetzt.')
+                    ->add_fields([
+                        Field::make('text', 'title', 'Titel')->set_required(),
+                        Field::make('text', 'description', 'Beschreibung'),
+                        Field::make('textarea', 'text', 'Genauere Beschreibung')
+                            ->set_help_text('Freiwillig. Erscheint beim Aufklappen. Ohne Text ist die Zeile nicht anklickbar.'),
+                    ])
+                    ->set_header_template('<%- title %>'),
+                Field::make('checkbox', 'has_flower', 'Blume oben rechts'),
+            ])
+            // -> cta
+            ->add_fields('cta', 'Kontakt-Aufruf', [
+                Field::make('text', 'label', 'Kleiner Titel'),
+                Field::make('text', 'title', 'Titel')->set_required(),
+                Field::make('text', 'title_accent', 'Titel in Schreibschrift')
+                    ->set_help_text('Wird direkt nach dem Titel in Schreibschrift angezeigt.'),
+                Field::make('text', 'button_label', 'Button: Text')
+                    ->set_help_text('Der Button erscheint nur, wenn Text und Link ausgefüllt sind.'),
+                Field::make('text', 'button_link', 'Button: Link')
+                    ->set_help_text('z.B. https://... oder mailto:name@adresse.ch'),
+                Field::make('checkbox', 'has_flower', 'Blume oben rechts'),
+            ])
 
             // todo: add new modules here
             // -> SETTINGS
