@@ -149,11 +149,98 @@ body {
     width: 100%;
     height: 100%;
 }
-[data-page="project"] {
-    background-color: rgb(179, 255, 0);
-    padding: 40px 100px;
+/* Nur der feste Teil des Projekts, damit die Module darunter unverändert bleiben */
+[data-page="project"] > .detail {
+    /* Einstieg: Texte links, Bild rechts bis zum Bildschirmrand, alles auf einen Blick */
+    .intro {
+        display: grid;
+        grid-template-columns: 2fr 3fr;
+        min-height: max(520px, 100svh - var(--wp-admin--admin-bar--height, 0px));
+        /* Liegt hinter dem transparenten Header */
+        margin-top: calc(-1 * var(--header-height));
+    }
+    .info {
+        align-self: center;
+        padding: calc(var(--header-height) + 32px) clamp(24px, 2.6vw, 48px) 32px var(--gap-content);
+    }
     .title {
-        font-size: 32px;
+        font: normal clamp(34px, 3.6vw, 64px)/1.1 'Italiana', serif;
+        overflow-wrap: break-word;
+        hyphens: auto;
+    }
+    .lead {
+        margin-top: clamp(20px, 2vw, 32px);
+        font-size: clamp(15px, 1.05vw, 18px);
+    }
+    .media {
+        position: relative;
+    }
+    .image {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    .flower-top {
+        position: absolute;
+        bottom: 7%;
+        left: 0;
+        width: clamp(72px, 9vw, 150px);
+        height: auto;
+        /* Ragt nur in den Rand neben dem Text, damit sie nichts verdeckt */
+        transform: translateX(-22%);
+        pointer-events: none;
+    }
+    .body {
+        display: grid;
+        grid-template-columns: 290fr 610fr;
+        align-items: start;
+        gap: 30px;
+        /* Verhindert eine feine Linie zwischen Bild und Text */
+        margin-top: -1px;
+        padding: clamp(56px, 6.5vw, 110px) var(--gap-content) clamp(64px, 7vw, 120px);
+        background-color: var(--color-rose);
+    }
+    .facts {
+        margin: 0;
+        dt {
+            font: var(--font-label);
+            text-transform: uppercase;
+        }
+        dd {
+            margin: 4px 0 24px;
+            font: normal clamp(22px, 2vw, 28px)/1.2 'Italiana', serif;
+        }
+    }
+    /* Formatierungen aus dem Textfeld im Backend */
+    .text {
+        > * + * {
+            margin-top: 1.2em;
+        }
+        h2, h3, h4 {
+            margin-top: 1.6em;
+            font: normal clamp(24px, 2.3vw, 32px)/1.2 'Italiana', serif;
+        }
+        > :first-child {
+            margin-top: 0;
+        }
+        ul, ol {
+            padding-left: 1.2em;
+        }
+        a {
+            color: var(--color-accent);
+        }
+        img {
+            max-width: 100%;
+            height: auto;
+        }
+    }
+    .arrow-link {
+        grid-column: 2;
+        display: flex;
+        width: fit-content;
+        margin: clamp(24px, 3vw, 48px) 0 0 auto;
     }
 }
 
@@ -688,6 +775,123 @@ body {
     }
 }
 
+[data-module="gallery"] {
+    padding: clamp(60px, 8vw, 130px) var(--gap-content);
+    &.background--blue {
+        background-color: var(--color-blue);
+    }
+    &.background--rose {
+        background-color: var(--color-rose);
+    }
+    .section-title {
+        max-width: 12.2em;
+    }
+    /* Jede Reihe wird genau gefüllt, ohne dass Bilder abgeschnitten werden */
+    .images {
+        --row: clamp(130px, 18.5vw, 340px);
+        display: flex;
+        flex-wrap: wrap;
+        gap: clamp(10px, 1.6vw, 26px);
+        /* Die letzte Reihe wird nicht in die Breite gezogen */
+        &::after {
+            content: '';
+            flex-grow: 1000;
+        }
+    }
+    .section-label + .images,
+    .section-title + .images {
+        margin-top: clamp(32px, 4.2vw, 64px);
+    }
+    .item {
+        flex: var(--ratio) 1 calc(var(--ratio) * var(--row));
+        max-width: 100%;
+        aspect-ratio: var(--ratio);
+        overflow: hidden;
+        &:focus-visible {
+            outline: 2px solid var(--color-accent);
+            outline-offset: 4px;
+        }
+    }
+    .image {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.5s;
+    }
+    .item:hover .image {
+        transform: scale(1.04);
+    }
+    /* Grossansicht über dem ganzen Bildschirm */
+    .lightbox {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        max-width: none;
+        height: 100%;
+        max-height: none;
+        border: 0;
+        background-color: rgb(129 144 143 / 96%);
+        color: var(--color-white);
+        &[open] {
+            display: grid;
+            place-items: center;
+        }
+        .stamp {
+            --stamp-color: var(--color-white);
+        }
+        .large {
+            display: block;
+            width: auto;
+            height: auto;
+            max-width: calc(100vw - 260px);
+            max-height: calc(100svh - 150px);
+        }
+        .control {
+            position: absolute;
+            display: grid;
+            place-items: center;
+            width: 56px;
+            height: 56px;
+            border: 1px solid currentColor;
+            border-radius: 50%;
+            background-color: transparent;
+            color: inherit;
+            cursor: pointer;
+            transition: background-color 0.2s, color 0.2s;
+            &:hover, &:focus-visible {
+                background-color: var(--color-white);
+                color: var(--color-accent);
+            }
+        }
+        .control[hidden] {
+            display: none;
+        }
+        .previous {
+            left: var(--gap-around);
+            svg {
+                transform: scaleX(-1);
+            }
+        }
+        .next {
+            right: var(--gap-around);
+        }
+        .close {
+            top: 20px;
+            right: var(--gap-around);
+        }
+        .counter {
+            position: absolute;
+            bottom: 22px;
+            font: var(--font-label);
+        }
+    }
+}
+/* Die Seite scrollt nicht, solange ein Bild gross geöffnet ist */
+body:has(.lightbox[open]) {
+    overflow: hidden;
+}
+
 /* Styling of all available teaser components. */
 [data-teaser="project"] {
     display: block;
@@ -933,6 +1137,66 @@ body {
 
 /* BREAKPOINT: md */
 @media (max-width: 768px) {
+    [data-module="gallery"] .lightbox {
+        .large {
+            max-width: calc(100vw - 64px);
+            max-height: calc(100svh - 230px);
+        }
+        .previous,
+        .next {
+            bottom: 24px;
+        }
+        .counter {
+            bottom: 44px;
+        }
+    }
+    [data-page="project"] > .detail {
+        .intro {
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+            margin-top: 0;
+        }
+        /* Titel, Bild, Beschreibung: so ist das Bild sofort sichtbar */
+        .info {
+            display: contents;
+        }
+        .heading {
+            padding: 36px var(--gap-content) 28px;
+        }
+        .media {
+            order: 1;
+            margin-left: var(--gap-content);
+        }
+        .image {
+            position: static;
+            display: block;
+            height: auto;
+            aspect-ratio: 4 / 3;
+        }
+        .lead {
+            order: 2;
+            margin: 0;
+            padding: 28px var(--gap-content) 44px;
+            font-size: 16px;
+        }
+        .flower-top {
+            bottom: -20px;
+            transform: translateX(-30%);
+        }
+        .body {
+            grid-template-columns: 1fr;
+        }
+        .facts {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0 40px;
+        }
+        .arrow-link {
+            grid-column: 1;
+            margin-right: 20px;
+        }
+    }
     .text-columns--2 {
         grid-template-columns: 1fr;
     }

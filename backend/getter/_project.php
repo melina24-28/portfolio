@@ -10,6 +10,11 @@ function get_project_by_id(int $id): array {
     $text = carbon_get_post_meta($id, 'text');
     $year = carbon_get_post_meta($id, 'year');
     $link = get_permalink($id);
+    //-> Detailseite: ohne eigene Angaben gelten Titel und Bild des Projekts
+    $detail_title = carbon_get_post_meta($id, 'detail_title') ?: $title;
+    $detail_image_id = carbon_get_post_meta($id, 'detail_image') ?: $image_id;
+    //-> Grosse Bildversion, weil das Bild einen grossen Teil des Bildschirms füllt
+    $detail_image = get_media_by_id($detail_image_id, 'xl');
     //-> load project_category (Projekte ohne Kategorie liefern eine leere Liste)
     $terms = get_the_terms($id, 'project_category');
     $project_categories = is_array($terms) ? array_map(function($item) {
@@ -25,6 +30,8 @@ function get_project_by_id(int $id): array {
         'year' => $year,
         'project_categories' => $project_categories,
         'link' => $link,
+        'detail_title' => $detail_title,
+        'detail_image' => $detail_image,
     ];
 }
 

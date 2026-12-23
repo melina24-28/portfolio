@@ -3,8 +3,9 @@ use Carbon_Fields\Container;
 use Carbon_Fields\Field;
 
 // -> Konfiguration der verschiedenen Module
-Container::make('post_meta', 'Module')
+Container::make('post_meta', 'Weitere Inhalte (Module)')
     ->where('post_type', '=', 'page')
+    ->or_where('post_type', '=', 'project')
     ->add_fields([
         Field::make('complex', 'modules', 'Module')
             // -> example
@@ -174,11 +175,47 @@ Container::make('post_meta', 'Module')
                 Field::make('text', 'end_label', 'Text am Ende der Linie')
                     ->set_help_text('z.B. Heute'),
             ])
+            // -> gallery
+            ->add_fields('gallery', 'Galerie', [
+                Field::make('text', 'label', 'Kleiner Titel'),
+                Field::make('text', 'title', 'Titel'),
+                Field::make('text', 'title_accent', 'Titel in Schreibschrift')
+                    ->set_help_text('Wird direkt nach dem Titel in Schreibschrift angezeigt.'),
+                Field::make('media_gallery', 'images', 'Bilder')
+                    ->set_type(['image'])
+                    ->set_help_text('Mehrere Bilder auf einmal auswählen, die Reihenfolge lässt sich durch Ziehen ändern.'),
+                Field::make('select', 'background', 'Hintergrundfarbe')
+                    ->set_options([
+                        'cream' => 'Creme',
+                        'blue' => 'Hellblau',
+                        'rose' => 'Rosa',
+                    ])
+                    ->set_default_value('cream'),
+            ])
 
             // todo: add new modules here
             // -> SETTINGS
             ->set_layout('tabbed-vertical')
     ]);
+
+// -> Bilder einer Galerie laden: kleine Version für die Übersicht, grosse für die Grossansicht
+function get_gallery_images (array $ids): array {
+    $images = [];
+    foreach ($ids as $id) {
+        $large = wp_get_attachment_image_src((int) $id, 'xl');
+        // -> Gelöschte Bilder und Bilder ohne bekannte Grösse überspringen
+        if (!$large || empty($large[1]) || empty($large[2])) {
+            continue;
+        }
+        $images[] = [
+            'small' => get_media_by_id($id),
+            'large' => $large[0],
+            'width' => $large[1],
+            'height' => $large[2],
+        ];
+    }
+    return $images;
+}
 
 // -> Funktion, um die Module und die entsprechenden Templates auf der Seite zu laden
 function render_modules (): void {
@@ -208,6 +245,9 @@ function render_modules (): void {
                 break;
             case 'projects_filter':
                 $module['projects'] = get_all_projects();
+                break;
+            case 'gallery':
+                $module['images'] = get_gallery_images($module['images'] ?: []);
                 break;
         // todo: add data modifications for modules here as a new case
         }
