@@ -8,11 +8,13 @@ function get_project_by_id(int $id): array {
     $lead = carbon_get_post_meta($id, 'lead');
     $description = carbon_get_post_meta($id, 'description');
     $text = carbon_get_post_meta($id, 'text');
+    $year = carbon_get_post_meta($id, 'year');
     $link = get_permalink($id);
-    //-> load project_category
-    $project_categories = array_map(function($item) {
+    //-> load project_category (Projekte ohne Kategorie liefern eine leere Liste)
+    $terms = get_the_terms($id, 'project_category');
+    $project_categories = is_array($terms) ? array_map(function($item) {
         return $item->name;
-    }, get_the_terms($id, 'project_category'));
+    }, $terms) : [];
     //-> return data
     return [
         'title' => $title,
@@ -20,6 +22,7 @@ function get_project_by_id(int $id): array {
         'lead' => $lead,
         'description' => $description,
         'text' => $text,
+        'year' => $year,
         'project_categories' => $project_categories,
         'link' => $link,
     ];

@@ -230,21 +230,124 @@ body {
     }
 }
 [data-module="overview_projects"] {
+    padding: clamp(60px, 8.5vw, 140px) var(--gap-content);
+    background-color: var(--color-blue);
+    .head {
+        display: grid;
+        grid-template-columns: 610fr 290fr;
+        align-items: end;
+        gap: 24px 30px;
+        margin-bottom: clamp(28px, min(4.5vw, 4svh), 64px);
+    }
+    .section-label {
+        margin-bottom: clamp(12px, 2svh, 30px);
+    }
     .projects {
-        padding: 40px;
         display: grid;
         grid-template-columns: repeat(3, 1fr);
-        gap: 40px;
-        img {
-            width: 100%;
-            height: 200px;
-            object-fit: cover;
-            overflow: hidden;
+        gap: clamp(32px, 4vw, 56px) 30px;
+    }
+    .arrow-link {
+        display: flex;
+        width: fit-content;
+        margin: clamp(8px, min(4vw, 2svh), 56px) 0 0 auto;
+    }
+    /* Bilder werden auf niedrigen Bildschirmen weniger hoch, damit Titel, Projekte und Pfeil zusammen sichtbar sind. */
+    @media (min-width: 769px) {
+        .image {
+            max-height: max(220px, calc(100svh - var(--header-height) - 460px));
+        }
+        .arrow-circle {
+            width: clamp(68px, 9svh, 92px);
+            height: clamp(68px, 9svh, 92px);
         }
     }
 }
 
+[data-module="text_image"] {
+    z-index: 1;
+    overflow: visible;
+    display: grid;
+    grid-template-columns: 290fr 610fr;
+    align-items: start;
+    gap: 30px;
+    /* Höhe richtet sich auch nach dem Bildschirm, damit das Ende des Moduls sichtbar bleibt. */
+    padding: clamp(48px, min(8.5vw, 10svh), 140px) var(--gap-content);
+    background-color: var(--color-green);
+    color: var(--color-white);
+    .image {
+        display: block;
+        width: 100%;
+        aspect-ratio: 265 / 316;
+        object-fit: cover;
+    }
+    .section-title {
+        color: var(--color-blue);
+    }
+    .text {
+        margin-top: 30px;
+    }
+    .button {
+        display: flex;
+        margin: clamp(32px, min(7vw, 7svh), 90px) 0 0 auto;
+    }
+    .flower {
+        position: absolute;
+        left: -4.2vw;
+        bottom: 0;
+        z-index: 1;
+        width: clamp(120px, 19.2vw, 300px);
+        height: auto;
+        /* Die Blume sitzt auf der Kante und ragt ins nächste Modul. */
+        transform: translateY(39%);
+        pointer-events: none;
+    }
+}
+
 /* Styling of all available teaser components. */
+[data-teaser="project"] {
+    display: block;
+    color: var(--color-text);
+    text-decoration: none;
+    .media {
+        position: relative;
+        transition: transform 0.3s;
+        /* Briefmarken-Rahmen, erscheint beim Darüberfahren */
+        &::before {
+            content: '';
+            position: absolute;
+            --stamp-color: var(--color-white);
+            inset: -12px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+    }
+    .image {
+        position: relative;
+        display: block;
+        width: 100%;
+        aspect-ratio: var(--teaser-ratio, 290 / 339);
+        object-fit: cover;
+    }
+    .info {
+        margin-top: 16px;
+    }
+    .title {
+        font: normal clamp(22px, 2vw, 28px)/1.2 'Italiana', serif;
+    }
+    .meta {
+        margin-top: 4px;
+        font: var(--font-label);
+    }
+    &:hover, &:focus-visible {
+        .media {
+            transform: rotate(3deg);
+            &::before {
+                opacity: 1;
+            }
+        }
+    }
+}
 
 /* Styling of utility classes, can be added anywhere in the project. */
 .button {
@@ -270,6 +373,82 @@ body {
     }
 }
 
+.button--light {
+    border-color: var(--color-white);
+    background-color: transparent;
+    font-size: 20px;
+    text-transform: none;
+    &:hover, &:focus-visible {
+        border-color: var(--color-blue);
+        background-color: var(--color-blue);
+        color: var(--color-text);
+    }
+}
+.section-label {
+    margin-bottom: 30px;
+    font: normal clamp(13px, 1.2vw, 15px)/1.4 'Instrument Sans', sans-serif;
+    text-transform: uppercase;
+}
+.section-title {
+    font: var(--font-h2);
+    .accent {
+        font-family: var(--font-script);
+        font-size: 1.6em;
+        line-height: 0;
+    }
+}
+/* Runder Pfeil-Link mit Text in Schreibschrift */
+.arrow-link {
+    flex-direction: column;
+    align-items: flex-start;
+    color: var(--color-accent);
+    text-decoration: none;
+    .arrow-text {
+        margin: 0 -20px 8px 28px;
+        font: normal 38px/1 var(--font-script);
+        transform: rotate(12deg);
+    }
+    .arrow-circle {
+        display: grid;
+        place-items: center;
+        width: 92px;
+        height: 92px;
+        border-radius: 50%;
+        background-color: var(--color-accent);
+        color: var(--color-white);
+        transition: transform 0.3s;
+    }
+    &:hover .arrow-circle, &:focus-visible .arrow-circle {
+        transform: translateX(8px);
+    }
+}
+/* Briefmarken-Rahmen um ein Bild */
+.stamp {
+    padding: 12px;
+}
+.stamp,
+[data-teaser="project"] .media::before {
+    background: radial-gradient(closest-side, var(--stamp-color, #d9d9d9) 96%, transparent) 0 0 / 26px 26px round;
+}
+/* Wellenrand, der unten in das nächste Modul ragt */
+.scallop::after {
+    --size: clamp(56px, 7.1vw, 91px);
+    content: '';
+    position: absolute;
+    top: calc(100% - 1px);
+    left: 0;
+    width: 100%;
+    height: calc(var(--size) / 2);
+    background: radial-gradient(circle at 50% 0, var(--color-green) calc(var(--size) / 2 - 1px), transparent calc(var(--size) / 2)) 50% 0 / var(--size) 100% repeat-x;
+    pointer-events: none;
+}
+
+/* Platz im nächsten Modul, damit Wellen und Blume nichts verdecken */
+.scallop + [data-module],
+[data-module]:has(> .flower) + [data-module] {
+    padding-top: clamp(100px, 12.3vw, 220px);
+}
+
 /* BREAKPOINT: 3xl */
 @media (max-width: 1514px) {}
 
@@ -281,6 +460,24 @@ body {
 
 /* BREAKPOINT: md */
 @media (max-width: 768px) {
+    [data-module="overview_projects"] {
+        .head,
+        .projects {
+            grid-template-columns: 1fr;
+        }
+        .arrow-link {
+            margin-right: 20px;
+        }
+    }
+    [data-module="text_image"] {
+        grid-template-columns: 1fr;
+        .media {
+            width: min(100%, 290px);
+        }
+        &:has(.flower) {
+            padding-bottom: 112px;
+        }
+    }
     [data-layout="footer"] {
         padding: 60px var(--gap-around) 24px;
         .columns {
@@ -313,3 +510,12 @@ body {
 
 /* BREAKPOINT: xxs */
 @media (max-width: 400px) {}
+
+/* Weniger Bewegung für Personen, die das im System eingestellt haben */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition: none !important;
+    }
+}

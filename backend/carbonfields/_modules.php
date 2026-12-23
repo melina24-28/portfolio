@@ -26,14 +26,37 @@ Container::make('post_meta', 'Module')
             ])
             // -> overview_projects
             ->add_fields('overview_projects', 'Übersicht Projekte', [
+                Field::make('text', 'label', 'Kleiner Titel'),
                 Field::make('text', 'title', 'Titel')->set_required(),
+                Field::make('text', 'title_accent', 'Titel in Schreibschrift')
+                    ->set_help_text('Wird direkt nach dem Titel in Schreibschrift angezeigt.'),
+                Field::make('textarea', 'text', 'Text rechts'),
                 Field::make('association', 'selection', 'Auswahl Projekte') 
                     ->set_types([
                         [
                             'type' => 'post',
                             'post_type' => 'project',
                         ]
-                    ])
+                    ]),
+                Field::make('text', 'link_label', 'Pfeil-Link: Text')
+                    ->set_help_text('Der Pfeil erscheint nur, wenn Text und Link ausgefüllt sind.'),
+                Field::make('text', 'link_url', 'Pfeil-Link: Link'),
+            ])
+            // -> text_image
+            ->add_fields('text_image', 'Text mit Bild', [
+                Field::make('text', 'label', 'Kleiner Titel'),
+                Field::make('text', 'title', 'Titel')->set_required(),
+                Field::make('text', 'title_accent', 'Titel in Schreibschrift')
+                    ->set_help_text('Wird direkt nach dem Titel in Schreibschrift angezeigt.'),
+                Field::make('textarea', 'text', 'Text'),
+                Field::make('image', 'image', 'Bild')->set_required(),
+                Field::make('text', 'button_label', 'Button: Text')
+                    ->set_help_text('Der Button erscheint nur, wenn Text und Link ausgefüllt sind.'),
+                Field::make('text', 'button_link', 'Button: Link')
+                    ->set_help_text('z.B. https://... oder mailto:name@adresse.ch'),
+                Field::make('checkbox', 'has_stamp', 'Briefmarken-Rahmen um das Bild'),
+                Field::make('checkbox', 'has_scallop', 'Wellenrand unten'),
+                Field::make('checkbox', 'has_flower', 'Blume unten links'),
             ])
 
             // todo: add new modules here
@@ -60,6 +83,9 @@ function render_modules (): void {
                 $module['selection'] = array_map(function($item) {
                     return (int) $item['id'];
                 }, $module['selection']);
+                break;
+            case 'text_image':
+                $module['image'] = get_media_by_id($module['image']);
                 break;
         // todo: add data modifications for modules here as a new case
         }
