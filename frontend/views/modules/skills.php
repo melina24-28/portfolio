@@ -34,7 +34,7 @@ $data = $args['data'];
                     <?php if ($has_text) : ?>
                                 <span class="icon"></span>
                             </summary>
-                            <p class="details-text"><?= nl2br(esc_html($item['text'])) ?></p>
+                            <div class="details-text rich-text"><?= format_rich_text($item['text']) ?></div>
                         </details>
                     <?php else : ?>
                         </div>

@@ -55,6 +55,20 @@ function get_flower_side_field (string $module_type) {
         ]);
 }
 
+// -> Textfeld mit kleinem Editor: Fett, Kursiv, Aufzählung, Nummerierung und Link
+function get_rich_text_field (string $name, string $label) {
+    return Field::make('rich_text', $name, $label)
+        ->set_settings([
+            'media_buttons' => false,
+            'tinymce' => [
+                'resize' => true,
+                'wp_autoresize_on' => true,
+                'toolbar1' => 'bold,italic,bullist,numlist,link,unlink,undo,redo',
+                'toolbar2' => '',
+            ],
+        ]);
+}
+
 // -> Konfiguration der verschiedenen Module
 Container::make('post_meta', 'Weitere Inhalte (Module)')
     ->where('post_type', '=', 'page')
@@ -73,7 +87,7 @@ Container::make('post_meta', 'Weitere Inhalte (Module)')
                 Field::make('textarea', 'subline', 'Subline'),
                 Field::make('image', 'image', 'Bild')
                     ->set_help_text('Freiwillig. Ohne Bild ist die Hintergrundfarbe sichtbar.'),
-                Field::make('textarea', 'text', 'Text unten links'),
+                get_rich_text_field('text', 'Text unten links'),
                 Field::make('text', 'button_label', 'Button: Text')
                     ->set_help_text('Der Button erscheint nur, wenn Text und Link ausgefüllt sind.'),
                 Field::make('text', 'button_link', 'Button: Link')
@@ -100,7 +114,7 @@ Container::make('post_meta', 'Weitere Inhalte (Module)')
                 Field::make('text', 'title', 'Titel')->set_required(),
                 Field::make('text', 'title_accent', 'Titel in Schreibschrift')
                     ->set_help_text('Wird direkt nach dem Titel in Schreibschrift angezeigt.'),
-                Field::make('textarea', 'text', 'Text rechts'),
+                get_rich_text_field('text', 'Text rechts'),
                 Field::make('association', 'selection', 'Auswahl Projekte') 
                     ->set_types([
                         [
@@ -125,9 +139,9 @@ Container::make('post_meta', 'Weitere Inhalte (Module)')
                         'two' => '2 Spalten',
                     ])
                     ->set_default_value('one'),
-                Field::make('textarea', 'text', 'Text')
+                get_rich_text_field('text', 'Text')
                     ->set_help_text('Bei zwei Spalten ist das der Text links.'),
-                Field::make('textarea', 'text_right', 'Text rechte Spalte')
+                get_rich_text_field('text_right', 'Text rechte Spalte')
                     ->set_conditional_logic([
                         [
                             'field' => 'columns',
@@ -157,9 +171,9 @@ Container::make('post_meta', 'Weitere Inhalte (Module)')
                         'two' => '2 Spalten',
                     ])
                     ->set_default_value('one'),
-                Field::make('textarea', 'text', 'Text')
+                get_rich_text_field('text', 'Text')
                     ->set_help_text('Bei zwei Spalten ist das der Text links.'),
-                Field::make('textarea', 'text_right', 'Text rechte Spalte')
+                get_rich_text_field('text_right', 'Text rechte Spalte')
                     ->set_conditional_logic([
                         [
                             'field' => 'columns',
@@ -183,7 +197,7 @@ Container::make('post_meta', 'Weitere Inhalte (Module)')
                     ->add_fields([
                         Field::make('text', 'title', 'Titel')->set_required(),
                         Field::make('text', 'description', 'Beschreibung'),
-                        Field::make('textarea', 'text', 'Genauere Beschreibung')
+                        get_rich_text_field('text', 'Genauere Beschreibung')
                             ->set_help_text('Freiwillig. Erscheint beim Aufklappen. Ohne Text ist die Zeile nicht anklickbar.'),
                     ])
                     ->set_header_template('<%- title %>'),

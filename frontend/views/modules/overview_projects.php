@@ -17,7 +17,7 @@ $has_link = !empty($data['link_label']) && !empty($data['link_url']);
             </h2>
         </div>
         <?php if (!empty($data['text'])) : ?>
-            <p class="text"><?= nl2br(esc_html($data['text'])) ?></p>
+            <div class="text rich-text"><?= format_rich_text($data['text']) ?></div>
         <?php endif; ?>
     </div>
     <div class="projects">

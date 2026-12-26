@@ -20,7 +20,7 @@ $has_light_button = !$has_image && $data['is_dark'];
     <?php if (!empty($data['text']) || $has_button) : ?>
         <div class="bottom">
             <?php if (!empty($data['text'])) : ?>
-                <p class="text"><?= nl2br(esc_html($data['text'])) ?></p>
+                <div class="text rich-text"><?= format_rich_text($data['text']) ?></div>
             <?php endif; ?>
             <?php if ($has_button) : ?>
                 <a class="button <?= $has_light_button ? 'button--light' : '' ?>" href="<?= esc_url($data['button_link']) ?>"><?= esc_html($data['button_label']) ?></a>

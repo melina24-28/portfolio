@@ -23,9 +23,9 @@ $has_columns = ($data['columns'] ?? 'one') === 'two' && !empty($data['text_right
         </h2>
         <?php if (!empty($data['text']) || $has_columns) : ?>
             <div class="text-columns <?= $has_columns ? 'text-columns--2' : '' ?>">
-                <p class="text"><?= nl2br(esc_html($data['text'])) ?></p>
+                <div class="text rich-text"><?= format_rich_text($data['text']) ?></div>
                 <?php if ($has_columns) : ?>
-                    <p class="text"><?= nl2br(esc_html($data['text_right'])) ?></p>
+                    <div class="text rich-text"><?= format_rich_text($data['text_right']) ?></div>
                 <?php endif; ?>
             </div>
         <?php endif; ?>

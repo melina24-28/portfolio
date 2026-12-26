@@ -53,3 +53,9 @@ function get_menu_by_slug(string $slug): array
     }
     return $items;
 }
+
+// -> Text aus einem Editor-Feld ausgeben: Absätze ergänzen und nur sichere Formatierungen erlauben
+function format_rich_text(?string $text): string
+{
+    return wp_kses_post(wpautop($text ?? ''));
+}
