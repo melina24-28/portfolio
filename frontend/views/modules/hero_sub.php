@@ -15,8 +15,6 @@ $flower = get_template_directory_uri() . '/frontend/assets/images/' . $flower_fi
 <section data-module="hero_sub" class="background--<?= esc_attr($background) ?> <?= $has_scallop ? 'scallop' : '' ?>">
     <?php if ($has_image) : ?>
         <img class="image" src="<?= esc_url($data['image']['src']) ?>" alt="">
-        <?php // -> Gespiegelt über dem Seitenanfang, damit beim Überziehen kein leerer Rand entsteht ?>
-        <img class="image-top" src="<?= esc_url($data['image']['src']) ?>" alt="">
     <?php endif; ?>
     <?php if (!empty($data['subline'])) : ?>
         <p class="subline"><?= esc_html($data['subline']) ?></p>

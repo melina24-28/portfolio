@@ -165,19 +165,16 @@ body {
     padding-top: var(--header-height);
     background-color: var(--color-cream);
 }
-/* Gespiegeltes Bild über dem Seitenanfang, sichtbar wenn man die Seite nach unten zieht */
-.image-top {
-    position: absolute;
-    bottom: 100%;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transform: scaleY(-1);
-    will-change: transform;
-    pointer-events: none;
-    [data-module]:not(:first-child) > & {
-        display: none;
+/* iPhone: Hinter der Uhrzeit ist nur eine Farbe möglich. Das Bild geht darum weich aus dieser Farbe hervor. */
+@supports (-webkit-touch-callout: none) {
+    [data-module^="hero"]:first-child:has(> .image)::before {
+        content: '';
+        position: absolute;
+        inset: 0 0 auto;
+        z-index: 1;
+        height: calc(var(--header-height) + 30px);
+        background: linear-gradient(var(--top-color, transparent), transparent);
+        pointer-events: none;
     }
 }
 /* Nur der feste Teil des Projekts, damit die Module darunter unverändert bleiben */
@@ -339,9 +336,6 @@ body {
     }
 }
 [data-module="hero_front"] {
-    /* Das gespiegelte Bild darf oben herausragen. */
-    overflow-x: clip;
-    overflow-y: visible;
     display: flex;
     flex-direction: column;
     min-height: max(560px, min(67.5vw, 100svh));
@@ -425,8 +419,7 @@ body {
         height: 100%;
         object-fit: cover;
     }
-    .image,
-    .image-top {
+    .image {
         /* Leicht abgedunkelt, damit der Text lesbar bleibt */
         filter: brightness(0.8);
     }
@@ -1283,9 +1276,6 @@ body:has(.lightbox[open]) {
         .media {
             order: 1;
             margin-left: var(--gap-content);
-        }
-        .image-top {
-            display: none;
         }
         .image {
             position: static;

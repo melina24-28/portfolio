@@ -68,19 +68,67 @@ document.querySelectorAll('[data-module="gallery"]').forEach((module) => {
     lightbox.addEventListener('close', () => large.removeAttribute('src'));
 });
 
+// -> Farbe am oberen Rand eines Bildes: Durchschnitt der dunkleren Hälfte, damit sie nicht zu blass wird
+const getTopColor = (image) => {
+    const box = image.getBoundingClientRect();
+    // -> Nur der sichtbare Ausschnitt zählt (object-fit: cover)
+    const scale = Math.max(box.width / image.naturalWidth, box.height / image.naturalHeight);
+    const width = box.width / scale;
+    const height = box.height / scale;
+    const canvas = document.createElement('canvas');
+    canvas.width = 60;
+    canvas.height = 1;
+    const context = canvas.getContext('2d');
+    context.drawImage(image, (image.naturalWidth - width) / 2, (image.naturalHeight - height) / 2, width, height * 0.03, 0, 0, 60, 1);
+    const data = context.getImageData(0, 0, 60, 1).data;
+    // -> Durchsichtig heisst: Das Bild war noch nicht bereit
+    if (data[3] < 255) {
+        return '';
+    }
+    const pixels = Array.from({ length: 60 }, (_, index) => [...data.slice(index * 4, index * 4 + 3)])
+        .sort((a, b) => (a[0] + a[1] + a[2]) - (b[0] + b[1] + b[2]))
+        .slice(0, 30);
+    // -> Die Unterseiten dunkeln das Bild ab, die Farbe muss gleich dunkel sein
+    const brightness = parseFloat(getComputedStyle(image).filter.match(/brightness\(([\d.]+)/)?.[1] ?? 1);
+    const color = [0, 1, 2].map((channel) => (
+        Math.round(pixels.reduce((sum, pixel) => sum + pixel[channel], 0) / pixels.length * brightness)
+    ));
+    return `rgb(${color.join(' ')})`;
+};
+
 // -> Farbe ausserhalb der Seite: oben wie das erste Modul, unten wie der Footer
 const page = document.querySelector('[data-page]');
 if (page) {
     const first = page.querySelector(':scope > [data-module]:first-child');
-    const colorSource = first && !first.querySelector('.image-top') ? first : page;
+    const image = first?.querySelector(':scope > .image');
+    let imageColor = '';
     const updateColor = () => {
         const isTop = window.scrollY < (document.documentElement.scrollHeight - window.innerHeight) / 2;
-        document.body.style.backgroundColor = isTop ? getComputedStyle(colorSource).backgroundColor : '';
+        document.body.style.backgroundColor = isTop ? imageColor || getComputedStyle(first ?? page).backgroundColor : '';
     };
     window.addEventListener('scroll', updateColor, { passive: true });
     window.addEventListener('resize', updateColor);
     // -> Nochmals nach dem Laden, weil Safari das Skript vor dem CSS ausführen kann
-    window.addEventListener('load', updateColor);
+    window.addEventListener('load', async () => {
+        updateColor();
+        if (!image) {
+            return;
+        }
+        try {
+            // -> Warten, bis das Bild fertig aufbereitet ist, sonst ist die Farbe schwarz
+            await image.decode();
+            for (let attempt = 0; attempt < 10 && !imageColor; attempt++) {
+                imageColor = getTopColor(image);
+                if (!imageColor) {
+                    await new Promise((resolve) => setTimeout(resolve, 200));
+                }
+            }
+            first.style.setProperty('--top-color', imageColor);
+            updateColor();
+        } catch {
+            // -> Kein lesbares Bild: Es bleibt bei der Farbe des Moduls
+        }
+    });
     updateColor();
 }
 
