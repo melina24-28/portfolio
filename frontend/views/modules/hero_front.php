@@ -10,6 +10,8 @@ $has_light_button = !$has_image && $data['is_dark'];
 <section data-module="hero_front" class="background--<?= esc_attr($background) ?>">
     <?php if ($has_image) : ?>
         <img class="image" src="<?= esc_url($data['image']['src']) ?>" alt="">
+        <?php // -> Gespiegelt über dem Seitenanfang, damit beim Überziehen kein leerer Rand entsteht ?>
+        <img class="image-top" src="<?= esc_url($data['image']['src']) ?>" alt="">
     <?php endif; ?>
     <div class="intro">
         <?php if (!empty($data['subline'])) : ?>

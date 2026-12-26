@@ -21,6 +21,8 @@ $overview = get_page_by_path('projekte');
             <?php if (!empty($image['src'])) : ?>
                 <div class="media">
                     <img class="image" src="<?= esc_url($image['src']) ?>" alt="<?= esc_attr($image['alt']) ?>">
+                    <?php // -> Gespiegelt über dem Seitenanfang, damit beim Überziehen kein leerer Rand entsteht ?>
+                    <img class="image-top" src="<?= esc_url($image['src']) ?>" alt="">
                     <img class="flower-top" src="<?= esc_url(get_template_directory_uri() . '/frontend/assets/images/flower-small-blue.svg') ?>" alt="">
                 </div>
             <?php endif; ?>

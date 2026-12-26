@@ -68,6 +68,46 @@ document.querySelectorAll('[data-module="gallery"]').forEach((module) => {
     lightbox.addEventListener('close', () => large.removeAttribute('src'));
 });
 
+// -> Farbe ausserhalb der Seite: oben wie das erste Modul, unten wie der Footer
+const page = document.querySelector('[data-page]');
+if (page) {
+    const first = page.querySelector(':scope > [data-module]:first-child');
+    const colorSource = first && !first.querySelector('.image-top') ? first : page;
+    const updateColor = () => {
+        const isTop = window.scrollY < (document.documentElement.scrollHeight - window.innerHeight) / 2;
+        document.body.style.backgroundColor = isTop ? getComputedStyle(colorSource).backgroundColor : '';
+    };
+    window.addEventListener('scroll', updateColor, { passive: true });
+    window.addEventListener('resize', updateColor);
+    // -> Nochmals nach dem Laden, weil Safari das Skript vor dem CSS ausführen kann
+    window.addEventListener('load', updateColor);
+    updateColor();
+}
+
+// -> Wörter in Titeln werden nie getrennt: Ist ein einzelnes Wort zu breit, wird die Schrift kleiner
+const fitTitles = () => {
+    document.querySelectorAll('.title, .section-title').forEach((title) => {
+        title.style.fontSize = '';
+        const style = getComputedStyle(title.parentElement);
+        const available = title.parentElement.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+        const range = document.createRange();
+        range.selectNodeContents(title);
+        const widest = Math.max(0, ...[...range.getClientRects()].map((box) => box.width));
+        if (available > 0 && widest > available + 1) {
+            title.style.fontSize = `${parseFloat(getComputedStyle(title).fontSize) * available / widest * 0.99}px`;
+        }
+    });
+};
+let titleWidth = window.innerWidth;
+window.addEventListener('resize', () => {
+    if (window.innerWidth !== titleWidth) {
+        titleWidth = window.innerWidth;
+        fitTitles();
+    }
+});
+// -> Erst messen, wenn CSS und Schriften geladen sind
+window.addEventListener('load', () => document.fonts.ready.then(fitTitles));
+
 // -> Animationen beim Scrollen, nicht für Personen mit der Einstellung "Bewegung reduzieren"
 if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     // -> Texte, Bilder und Blumen fliegen hinein, sobald man sie erreicht, in beide Scrollrichtungen

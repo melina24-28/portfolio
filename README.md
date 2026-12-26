@@ -13,3 +13,18 @@ In diesem Ordner befinden sich alle Dateien, die mit dem Frontend der Webseite z
 In diesem Ordner sind Anleitungen für die verschiedenen Erweiterungen abgelegt, die man in diesem Theme machen kann. Natürlich kann das Theme auch anderweitig ausgebaut werden, diese Anleitungen decken einfach die "Standard-Erweiterungen" ab.
 
 Die Anleitungen sind so konzipiert, dass auch eine KI sie lesen kann und bei der Entwicklung der Erweiterungen unterstützen kann.
+
+
+### Kurzbeschreibung
+Meine Portfoliowebsite mit wiederverwendbaren Modulen
+
+### Learnings
+Verwendung von KI ist hilfreich aber ersetzt nicht die eigene Reflexion, Überprüfung und Überlegungen
+
+### Schwierigkeiten
+Gut überlegen, wie man die Module aufbaut, dass sie wiederverwendbar sind 
+Manuals für die KI genutzt
+
+### Ressourcen
+Videos von Lea
+Claude
